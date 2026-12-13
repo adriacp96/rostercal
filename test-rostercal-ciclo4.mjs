@@ -111,7 +111,7 @@ const yvr26 = parseRoster("15-Jan-26 123 DXB 09:00 YVR 13:30");
 check("YVR Vancouver en enero de 2026 (-8, PST): llegada 21:30Z", iso(flights(yvr26)["EK123"]?.arrUTC) === "2026-01-15T21:30:00.000Z", iso(flights(yvr26)["EK123"]?.arrUTC));
 const lax27 = parseRoster("15-Jan-27 123 DXB 09:00 LAX 13:30");
 check("LAX Los Ángeles en enero de 2027 sigue a -8: llegada 21:30Z", iso(flights(lax27)["EK123"]?.arrUTC) === "2027-01-15T21:30:00.000Z", iso(flights(lax27)["EK123"]?.arrUTC));
-check("Tabla de aeropuertos: 237 destinos", Object.keys(AIRPORTS).length === 237, `n=${Object.keys(AIRPORTS).length}`);
+check("Tabla de aeropuertos: 238 destinos", Object.keys(AIRPORTS).length === 238, `n=${Object.keys(AIRPORTS).length}`);
 
 // --- 9) La interfaz v3.3: toggles, copiar .ics, modo claro, versión ---
 const html = readFileSync(`${DIR}/index.html`, "utf8");
@@ -120,21 +120,21 @@ const css = readFileSync(`${DIR}/styles.css`, "utf8");
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
 check("index.html tiene columna 'Incluir' en la vista previa", html.includes('scope="col">Incluir</th>'));
 check("index.html tiene botón 'Copiar .ics'", html.includes('id="btn-copy-ics"'));
-check("index.html pie v3.23", html.includes("RosterCal v3.23"));
+check("index.html pie v3.26", html.includes("RosterCal v3.26"));
 check("ui.js regenera el .ics al marcar/desmarcar (refreshICS)", ui.includes("function refreshICS()") && ui.includes("e.enabled = cb.checked"));
 check("ui.js tiene copiar .ics al portapapeles", ui.includes("function copyICS()") && ui.includes("navigator.clipboard.writeText(lastICS)"));
 check("ui.js ya no construye las filas con innerHTML (sin inyección)", !/tr\.innerHTML/.test(ui));
 check("styles.css tiene modo claro (prefers-color-scheme: light)", css.includes("@media (prefers-color-scheme: light)") && css.includes("--bg: #eef2f8"));
-check("sw.js versión de caché v3.23", sw.includes("rostercal-v3.23"));
+check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
-  check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org)/.test(src));
+  check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 
 // --- 10) El .ics de ejemplo se regeneró con la v3.3 ---
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.23", ics.includes("PRODID:-//RosterCal v3.23//"));
+check("ICS de ejemplo: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
 check("ICS de ejemplo: EK185 termina 12:20Z (fin de servicio)", /DTSTART:20261213T024500Z\r\nDTEND:20261213T122000Z/.test(ics));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 // Excluir un evento del .ics (lo que hacen las casillas de la interfaz).

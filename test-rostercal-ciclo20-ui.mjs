@@ -9,7 +9,7 @@
 //  5) Pegar "DXB 08:15 BCN 12:50 EK185" (número al final) perdía el vuelo.
 //  6) Pegar "13-14 Dec LV" solo dejaba libre el 14 (el 13 se perdía).
 //  7) Pegar "01-31 Dec 2026" listaba el 31 dic como "sin asignación".
-//  8) Versión v3.23 en pie, caché del service worker, PRODID del .ics,
+//  8) Versión v3.26 en pie, caché del service worker, PRODID del .ics,
 //     archivos del service worker y manifest.
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -134,17 +134,17 @@ check("index.html: la pista menciona \"Trip 6185 DXB-BCN 13-14 Dec 2026\"", html
 check("index.html: la pista sigue mencionando \"2026-Dec-13\"", html.includes("2026-Dec-13"));
 check("index.html: la pista sigue mencionando \"Departs at\"", html.includes("Departs at"));
 
-// 10) La interfaz v3.23: versión y archivos sin URLs externas
+// 10) La interfaz v3.26: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.23", html.includes("RosterCal v3.23"));
-check("sw.js versión de caché v3.23", sw.includes("rostercal-v3.23"));
+check("index.html pie v3.26", html.includes("RosterCal v3.26"));
+check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
-  check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org)/.test(src));
+  check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.23", ics.includes("PRODID:-//RosterCal v3.23//"));
+check("ICS de ejemplo: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 11) Todos los archivos que cachea el service worker existen.

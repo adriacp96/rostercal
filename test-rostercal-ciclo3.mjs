@@ -93,7 +93,7 @@ check("Marcador: la copia del portapapeles se espera (async/await)", /async func
 const ui = readFileSync("/home/hatch/workspace/rostercal-mejorado/ui.js", "utf8");
 check("ui.js usa el mismo marcador que bookmarklet.js", ui.includes(bm.trim().split("\n").pop()));
 const sw = readFileSync("/home/hatch/workspace/rostercal-mejorado/sw.js", "utf8");
-check("sw.js versión de caché v3.23", sw.includes("rostercal-v3.23"));
+check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
 check("sw.js solo devuelve index.html en navegaciones, no para un icono", sw.includes('mode === "navigate"'));
 check("sw.js sigue cacheando los iconos PNG", sw.includes('"./icon-180.png"') && sw.includes('"./icon-192.png"') && sw.includes('"./icon-512.png"'));
 const gi = readFileSync("/home/hatch/workspace/rostercal-mejorado/.gitignore", "utf8");
@@ -101,7 +101,7 @@ check(".gitignore excluye test-output.ics (se genera al probar)", gi.includes("t
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js"]) {
   const src = readFileSync(`/home/hatch/workspace/rostercal-mejorado/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
-  check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org)/.test(src));
+  check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 
 // --- 8) El .ics de ejemplo se regeneró con la v3.2 (fines de servicio) ---

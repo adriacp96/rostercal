@@ -96,7 +96,7 @@ for (const [code, arrUTC] of newAirports) {
   const r = parseRoster(`15-Jan-27 123 DXB 09:00 ${code} 15:30`);
   check(`${code} en la tabla (llegada ${arrUTC})`, iso(flights(r)["EK123"]?.arrUTC) === arrUTC, iso(flights(r)["EK123"]?.arrUTC));
 }
-check("Tabla de aeropuertos: 237 destinos", Object.keys(AIRPORTS).length === 237, `n=${Object.keys(AIRPORTS).length}`);
+check("Tabla de aeropuertos: 238 destinos", Object.keys(AIRPORTS).length === 238, `n=${Object.keys(AIRPORTS).length}`);
 
 // --- 8) El .ics de diciembre sigue igual (salvo PRODID/DTSTAMP) ---
 import { readFileSync } from "node:fs";

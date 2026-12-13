@@ -119,7 +119,10 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 
   background: #111827; color: #fff; border: 1px solid #334155;
   padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600;
   max-width: calc(100vw - 32px); text-align: center;
-  transition: transform .25s ease, opacity .25s ease; z-index: 50; pointer-events: none;
+  /* Por encima de la vista Magic (z-index 100): con 50, los avisos de
+     "Compartido" o de error en la vista principal quedaban tapados por
+     la tarjeta y la usuaria no veía nada (cazado en el ciclo 26). */
+  transition: transform .25s ease, opacity .25s ease; z-index: 200; pointer-events: none;
 }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 .toast.err { background: #450a0a; border-color: #991b1b; }
@@ -165,47 +168,603 @@ footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 
 }
 
 /* ---------- Modo Magic (bookmarklet de magicroster / rostercal.click) ----------
-   La app va en un iframe transparente sobre la vista Print del roster:
-   el fondo del host ya trae el blur oscuro, así que aquí el fondo es
-   transparente y solo la tarjeta central es sólida. */
-html.is-magic-mode, html.is-magic-mode body, body.magic-transparent { background: transparent; }
-html.is-magic-mode header.topbar, html.is-magic-mode footer { display: none; }
-#standard-ui-view[hidden] { display: none; }
-#magic-view[hidden] { display: none; }
-#magic-view {
-  position: fixed; inset: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: center;
-  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
-  opacity: 0; transition: opacity .25s ease;
+   La vista Magic ES la vista principal de la app, siempre (ciclo 25).
+   Diseño restaurado de la v2 (tarjeta de cristal oscura, instrumento de
+   vuelo animado, bento de estadísticas), adaptado a CSS plano: la v2
+   usaba Tailwind por CDN y aquí no hay CDN, así que las utilidades que
+   usaba su marcado están traducidas a estas reglas. El fondo del host
+   ya trae el blur oscuro en el iframe; en apertura directa, #magic-bg-blur
+   pone el fondo oscuro propio. */
+html.magic-transparent,
+body.magic-transparent {
+  background-color: transparent !important;
+  background: transparent !important;
 }
-#magic-view.magic-ready { opacity: 1; }
-.magic-card {
-  width: 100%; max-width: 430px; max-height: 92dvh; overflow-y: auto;
-  background: rgba(15, 28, 51, .92);
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 24px; padding: 22px 20px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .18);
-  backdrop-filter: blur(20px) saturate(1.6);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+body.magic-transparent::before,
+body.magic-transparent::after {
+  display: none !important;
+}
+body.magic-transparent header,
+body.magic-transparent footer {
+  display: none !important;
+}
+#standard-ui-view[hidden] { display: none; }
+#magic-mode-view[hidden] { display: none; }
+
+/* Fondo oscuro propio (solo apertura directa; en el iframe lo pone el host) */
+#magic-bg-blur {
+  position: fixed; inset: 0; z-index: 0;
+  background: linear-gradient(180deg, rgba(7, 13, 26, .88) 0%, rgba(2, 6, 23, .94) 100%);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+#magic-bg-blur[hidden] { display: none; }
+
+/* Viewport dinámico + safe-area (notch, Dynamic Island, botón flotante Close) */
+#magic-mode-view {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: transparent;
+}
+.magic-overlay-viewport {
+  height: 100vh;
+  height: 100dvh;
+  padding:
+    max(66px, calc(env(safe-area-inset-top) + 54px))
+    max(14px, env(safe-area-inset-right))
+    max(18px, calc(env(safe-area-inset-bottom) + 12px))
+    max(14px, env(safe-area-inset-left));
+}
+
+/* Tarjeta de cristal oscura (Apple Frosted Sheet) */
+.magic-sheet {
+  width: 100%;
+  max-width: min(680px, 100%);
+  margin-top: auto; margin-bottom: auto;
+  position: relative; overflow: hidden;
+  container-type: inline-size;
+  border-radius: clamp(24px, 4vw, 32px);
+  padding: clamp(14px, 2.8vw, 28px);
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.85) 0%, rgba(7, 12, 24, 0.91) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 28px 70px -16px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(18px) scale(0.965);
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+#magic-mode-view.magic-ready .magic-sheet {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Reveal escalonado */
+.magic-stagger {
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms);
+}
+
+#magic-mode-view.magic-ready .magic-stagger {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Flujo vertical por defecto (móvil, iPad vertical) */
+.magic-body-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2.2dvh, 20px);
+}
+
+.magic-col-hero,
+.magic-col-data {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2dvh, 18px);
+  min-width: 0;
+}
+
+/* Barra de estado: píldora RosterCal + mes */
+.magic-status-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.magic-status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+#magic-status-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: rgba(186, 230, 253, 0.9);
+}
+#magic-month-title {
+  font-size: 11px; font-weight: 600; color: rgba(203, 213, 225, 0.9);
+  letter-spacing: -0.01em; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Panel de instrumentos: ruta de vuelo animada */
+.aviation-instrument {
+  position: relative; overflow: hidden;
+  border-radius: clamp(16px, 2.6vw, 20px);
+  padding: clamp(10px, 2vw, 16px);
+  background: linear-gradient(180deg, rgba(3, 8, 20, 0.78) 0%, rgba(10, 20, 42, 0.62) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -16px 32px rgba(2, 132, 199, 0.08);
+}
+
+.magic-flight-svg {
+  width: 100%; display: block; overflow: visible; position: relative; z-index: 10;
+  height: clamp(68px, 12.5dvh, 108px);
+}
+
+.aviation-horizon-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  width: 82%;
+  height: 76px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.06) 55%, transparent 75%);
+  pointer-events: none;
+}
+
+.aviation-radar-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.09) 50%, transparent 100%);
+  width: 45%;
+  transform: translateX(-120%);
+  animation: cockpitScan 5.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes cockpitScan {
+  0% { transform: translateX(-120%); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(260%); opacity: 0; }
+}
+
+.aviation-beacon {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
+  animation: beaconPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes beaconPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+.flight-contrail {
+  stroke-dasharray: 28 100;
+  stroke-dashoffset: 28;
+  animation: contrailGlide 5.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes contrailGlide {
+  0% { stroke-dashoffset: 28; opacity: 0; }
+  10% { opacity: 0.95; }
+  88% { opacity: 0.95; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+.radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: waypointRipple 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.radar-ring-delayed {
+  animation-delay: 1.6s;
+}
+
+@keyframes waypointRipple {
+  0% { transform: scale(0.55); opacity: 0.85; }
+  100% { transform: scale(1.95); opacity: 0; }
+}
+
+.nav-strobe {
+  animation: strobeBlink 1.8s ease-in-out infinite;
+}
+
+@keyframes strobeBlink {
+  0%, 75%, 100% { opacity: 0.35; }
+  82%, 90% { opacity: 1; }
+}
+
+/* Barra de waypoints: origen | resumen | destino */
+.magic-waypoint-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 6px; position: relative; z-index: 10;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.magic-waypoint { text-align: left; min-width: 0; flex-shrink: 0; }
+.magic-waypoint-right { text-align: right; }
+.magic-waypoint-code {
+  font-size: 12px; font-weight: 700; color: #fff;
+  letter-spacing: -0.01em; font-variant-numeric: tabular-nums;
+}
+.magic-waypoint-code-dest { color: #6ee7b7; }
+.magic-waypoint-city {
+  font-size: 10px; color: #94a3b8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.magic-route-pill {
+  font-size: 10px; font-weight: 500; color: rgba(125, 211, 252, 0.9);
+  background: rgba(14, 165, 233, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  padding: 2px 10px; border-radius: 999px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Título y subtítulo */
+.magic-title-block {
   text-align: center;
 }
-.magic-eyebrow { margin: 0 0 4px; font-size: 15px; color: var(--muted); }
-.magic-card h2 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; }
-.magic-subtitle { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
-.magic-stats {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-  margin: 0 0 14px;
+
+.magic-heading {
+  font-size: clamp(1.3rem, 3.6vw, 1.75rem);
+  line-height: 1.1;
+  font-weight: 700; color: #fff; letter-spacing: -0.02em;
+  margin: 0;
 }
-.magic-stat { display: flex; flex-direction: column; gap: 2px; }
-.magic-num { font-size: 22px; font-weight: 700; line-height: 1.1; }
-.magic-lbl { font-size: 12px; color: var(--muted); line-height: 1.2; }
-.magic-route { margin: 0 0 2px; font-weight: 600; }
-.magic-dest { margin: 0 0 16px; color: var(--muted); }
-.magic-dest-code { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: .02em; }
-.magic-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
-.magic-actions .btn { width: 100%; }
-#magic-status { margin: 8px 0 0; }
+
+.magic-subtitle {
+  font-size: clamp(0.75rem, 1.9vw, 0.84rem);
+  line-height: 1.4;
+  color: rgba(203, 213, 225, 0.8);
+  margin: 4px 0 0;
+}
+
+/* Bento de estadísticas */
+.magic-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vw, 12px);
+}
+
+@container (min-width: 470px) {
+  .magic-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.magic-stat-card {
+  border-radius: clamp(14px, 2.4vw, 18px);
+  padding: clamp(10px, 1.8vw, 14px) clamp(11px, 2vw, 15px);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  min-width: 0;
+  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.magic-stat-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  margin-bottom: 4px;
+}
+
+.magic-stat-label {
+  font-size: clamp(0.62rem, 1.5vw, 0.69rem);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.magic-stat-emoji {
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.magic-stat-value {
+  font-size: clamp(1.35rem, 3.8vw, 1.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+#stat-flights { color: #60a5fa; }
+#stat-hours { color: #a78bfa; }
+#stat-layovers { color: #fbbf24; }
+#stat-turnarounds { color: #38bdf8; }
+#stat-off { color: #34d399; }
+#stat-events { color: #fb7185; }
+
+@media (hover: hover) {
+  .magic-stat-card:hover {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+}
+
+/* Acciones */
+.magic-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.magic-primary-btn {
+  width: 100%;
+  min-height: clamp(46px, 6.5dvh, 54px);
+  border-radius: clamp(14px, 2vw, 16px);
+  padding: 10px 20px;
+  font-size: clamp(0.85rem, 2vw, 0.95rem);
+  font-weight: 600; color: #fff; letter-spacing: -0.01em;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  cursor: pointer;
+  background: linear-gradient(180deg, #0a84ff 0%, #0066dc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 30px -8px rgba(10, 132, 255, 0.55);
+}
+.magic-primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.magic-primary-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2191ff 0%, #0a74ed 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 16px 36px -8px rgba(10, 132, 255, 0.68);
+}
+
+.magic-primary-btn.is-exported {
+  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 30px -8px rgba(16, 185, 129, 0.55);
+}
+
+.magic-export-icon { width: 20px; height: 20px; flex-shrink: 0; }
+
+.magic-secondary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.magic-review-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.78rem;
+  font-weight: 500; color: rgba(203, 213, 225, 0.85);
+  background: transparent; border: none; cursor: pointer;
+}
+.magic-review-btn:hover { color: #fff; }
+
+.magic-privacy-tag {
+  font-size: 0.7rem;
+  color: rgba(148, 163, 184, 0.75);
+  display: flex; align-items: center; gap: 6px;
+  user-select: none;
+}
+
+/* Cómo funciona (solo apertura directa, sin datos todavía) */
+.magic-howto {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+.magic-howto[hidden] { display: none; }
+.magic-howto-title { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #fff; }
+.magic-howto ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
+.magic-howto li + li { margin-top: 4px; }
+.magic-howto a { color: #7dd3fc; }
+
+/* Pegado manual dentro de la tarjeta Magic (plan B si el bookmarklet no
+   manda el texto): enlace discreto + cuadro oculto hasta que se pide. */
+.magic-manual { margin: 10px 0 0; text-align: center; }
+.magic-manual .linklike { background: none; border: 0; color: #7dd3fc; text-decoration: underline; font-size: 14px; cursor: pointer; padding: 8px; }
+#magic-manual-box { margin-top: 10px; text-align: left; }
+#magic-manual-box[hidden] { display: none; }
+.magic-manual-lbl { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+#magic-manual-input { width: 100%; min-height: 96px; background: rgba(7, 13, 26, .8); color: var(--text); border: 1px solid rgba(255, 255, 255, .2); border-radius: 12px; padding: 10px 12px; font-size: 16px; }
+#magic-manual-box .btn { width: 100%; margin-top: 10px; }
+
+/* Pantallas estrechas (iPhone pequeño) */
+@media (max-width: 375px) {
+  .magic-overlay-viewport {
+    padding:
+      max(62px, calc(env(safe-area-inset-top) + 52px))
+      max(10px, env(safe-area-inset-right))
+      max(14px, calc(env(safe-area-inset-bottom) + 10px))
+      max(10px, env(safe-area-inset-left));
+  }
+  .magic-route-pill {
+    max-width: 130px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .magic-secondary-bar {
+    justify-content: center;
+  }
+  .magic-privacy-tag {
+    display: none;
+  }
+}
+
+/* Pantallas anchas y altas (iPad vertical, plegable abierto) */
+@media (min-width: 640px) and (min-height: 681px) {
+  .magic-sheet {
+    max-width: min(720px, 100%);
+  }
+}
+
+/* Apaisado: dos columnas (iPhone apaisado, iPad Split View) */
+@media (orientation: landscape) and (max-height: 680px) and (min-width: 560px) {
+  .magic-overlay-viewport {
+    padding:
+      max(14px, env(safe-area-inset-top))
+      max(68px, calc(env(safe-area-inset-right) + 56px))
+      max(14px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
+
+  .magic-sheet {
+    max-width: min(940px, 100%);
+    padding: clamp(14px, 2.8dvh, 22px) clamp(16px, 2.5vw, 26px);
+    border-radius: 24px;
+  }
+
+  .magic-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    gap: clamp(14px, 2.4vw, 24px);
+    align-items: stretch;
+  }
+
+  .magic-col-hero {
+    justify-content: space-between;
+    gap: clamp(8px, 1.8dvh, 14px);
+  }
+
+  .magic-col-data {
+    justify-content: space-between;
+    gap: clamp(10px, 2dvh, 16px);
+  }
+
+  .magic-flight-svg {
+    height: clamp(54px, 18dvh, 96px);
+  }
+
+  .magic-title-block {
+    text-align: left;
+  }
+
+  .magic-heading {
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  }
+
+  .magic-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(7px, 1.2vw, 10px);
+  }
+
+  .magic-stat-card {
+    padding: clamp(8px, 1.5dvh, 12px) clamp(9px, 1.4vw, 13px);
+    border-radius: 14px;
+  }
+
+  .magic-stat-value {
+    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  }
+
+  .magic-primary-btn {
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+
+  .magic-secondary-bar {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Apaisado muy bajo (iPhone apaisado con barras de Safari) */
+@media (orientation: landscape) and (max-height: 430px) and (min-width: 560px) {
+  .magic-overlay-viewport {
+    padding-top: max(10px, env(safe-area-inset-top));
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .magic-sheet {
+    padding: 12px 16px;
+    border-radius: 20px;
+  }
+  .aviation-instrument {
+    padding: 8px 10px;
+    border-radius: 14px;
+  }
+  .magic-flight-svg {
+    height: 52px;
+  }
+  .magic-subtitle {
+    display: none;
+  }
+  .magic-review-btn {
+    min-height: 36px;
+  }
+}
+
 /* Revisar eventos desde Magic: la vista estándar necesita fondo sólido,
    porque si no se vería el roster de detrás y no se leería nada. */
 body.magic-review-embedded { background: var(--bg); }
 #btn-back-magic { margin-bottom: 12px; }
+
+/* Accesibilidad: movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .magic-sheet,
+  .magic-stagger {
+    animation: none !important;
+    transition: opacity 200ms ease !important;
+    transform: none !important;
+  }
+  #magic-mode-view.magic-ready .magic-sheet,
+  #magic-mode-view.magic-ready .magic-stagger {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .aviation-radar-beam,
+  .aviation-beacon,
+  .flight-contrail,
+  .radar-ring,
+  .nav-strobe {
+    animation: none !important;
+  }
+  .aviation-radar-beam {
+    display: none !important;
+  }
+  .flight-contrail {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    opacity: 0.7;
+  }
+  .flight-aircraft {
+    display: none;
+  }
+}
+
+/* Accesibilidad: transparencia reducida */
+@media (prefers-reduced-transparency: reduce) {
+  .magic-sheet,
+  #magic-bg-blur {
+    background: #0b1120 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .magic-stat-card {
+    background: #131c31 !important;
+    border-color: #26334d !important;
+  }
+}

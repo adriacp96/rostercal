@@ -147,17 +147,17 @@ check("OKA Naha (Okinawa): 06:00Z->13:30Z (UTC+9)", flights(r).length === 1 && i
 r = parseRoster("13-Dec-26 EK795 DXB 09:00 DSS 15:30", O);
 check("DSS Dakar (código actual): sigue en la tabla, 05:00Z->15:30Z", flights(r).length === 1 && iso(flights(r)[0].arrUTC) === "2026-12-13T15:30:00.000Z");
 
-// 8) Tabla de aeropuertos: 237 destinos; códigos: 109 (sin cambios).
+// 8) Tabla de aeropuertos: 238 destinos; códigos: 109 (sin cambios).
 {
   const { AIRPORTS } = await import("/home/hatch/workspace/rostercal-mejorado/airports.js");
-  check("Tabla de aeropuertos: 237 destinos", Object.keys(AIRPORTS).length === 237, `n=${Object.keys(AIRPORTS).length}`);
+  check("Tabla de aeropuertos: 238 destinos", Object.keys(AIRPORTS).length === 238, `n=${Object.keys(AIRPORTS).length}`);
 }
 {
   const { EVENT_CODES } = await import("/home/hatch/workspace/rostercal-mejorado/event_codes.js");
   check("La tabla tiene 111 códigos (sin cambios en el ciclo 21)", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
 }
 
-// 9) Regresión diciembre 2026 + .ics v3.23.
+// 9) Regresión diciembre 2026 + .ics v3.26.
 {
   const roster = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rr = parseRoster(roster);
@@ -168,10 +168,10 @@ check("DSS Dakar (código actual): sigue en la tabla, 05:00Z->15:30Z", flights(r
   check("Diciembre 2026: EK215 04:45Z->22:14Z", byF.EK215 && iso(byF.EK215.depUTC) === "2026-11-30T04:45:00.000Z");
   check("Diciembre 2026: 15, 20 y 24 dic sin evento", !rr.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
   const ics = generateICS(rr.events);
-  check("ICS v3.23: 24 eventos, CRLF, PRODID v3.23", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.23//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
-  check("ICS v3.23: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.26: 24 eventos, CRLF, PRODID v3.26", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.26//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
+  check("ICS v3.26: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.23 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.23//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.26 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.26//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS PASAN" : `\n${failures} PRUEBAS FALLAN`);

@@ -176,6 +176,7 @@ export const AIRPORTS = {
   NKG: { city: "Nankín", iana: "Asia/Shanghai" },
   NRT: { city: "Tokio", iana: "Asia/Tokyo" },
   OKA: { city: "Naha (Okinawa)", iana: "Asia/Tokyo" },
+  OPO: { city: "Oporto", iana: "Europe/Lisbon" },
   ORD: { city: "Chicago", iana: "America/Chicago" },
   OSL: { city: "Oslo", iana: "Europe/Oslo" },
   OTP: { city: "Bucarest", iana: "Europe/Bucharest" },
