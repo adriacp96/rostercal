@@ -1,4 +1,4 @@
-# RosterCal v3.23: reescritura privada, segura y probada
+# RosterCal v3.24: reescritura privada, segura y probada
 
 > ⚠️ **Cambio que rompe la compatibilidad en privacidad (a propósito):** se elimina Supabase y el panel de admin. Quien dependiera de ese panel dejará de recibir datos — que es justo lo que se quiere, porque ese panel exponía los rosters de todas las usuarias.
 
@@ -8,7 +8,15 @@
 - **`dashboard.html` mostraba los rosters de todas las personas que usaban la app** (búsqueda por Staff No., por mes, borrado masivo “Reset All”).
 - **La contraseña del “Admin Portal” estaba escrita en el propio `index.html`**, visible para cualquiera que abriera el código fuente.
 
-**La v3.23 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+**La v3.24 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+
+## Novedades de la v3.24 (ciclo 25)
+
+- **La vista Magic es ahora LA vista principal, siempre.** La usuaria avisó de que la vista estándar de pegar el roster era su web de pruebas y se había quedado como cara de la app por accidente: lo que se ve al abrir la app — con `?magic=true` desde el bookmarklet y también al abrirla directamente — es la vista Magic, la que se abre al pulsar el marcador. La vista estándar ya no es la pantalla principal: solo se llega a ella con "Revisar eventos". El pegado manual queda discreto dentro de la tarjeta Magic ("¿No llegó el roster? Pégalo a mano"), nunca como pantalla principal.
+- **Restaurado el diseño antiguo de la vista Magic de la v2, el que le gustaba:** tarjeta de cristal oscura con fondo blur, instrumento de aviación animado (arco de vuelo, estela, avión, anillos de radar, beacon), barra de waypoints DXB → destino, título "Roster Ready" y bento de 6 estadísticas (Vuelos, Horas, Layovers, Turns, Libres, Eventos) con los botones "Importar al calendario" y "Revisar eventos →" y la etiqueta "🔒 100% en tu teléfono". Adaptado al motor v3 (parser, vista previa con deselección, .ics) sin perder su aspecto: las estadísticas ahora separan layovers y turnarounds, y el botón de exportar da el feedback de la v2 (verde + "¡Exportado al calendario!" 2,4 s).
+- **El protocolo Magic no cambia** (`ROSTERCAL_BOOTED` / `ROSTER_DATA` / `ROSTERCAL_MAGIC_READY` / `ROSTERCAL_CLOSE`, `?magic=true`). Al abrir directamente sin datos, la vista Magic explica el flujo real (ir a rostercal.click, instalar el marcador, abrir el roster y pulsarlo), no el pegado como si fuera el producto. Y dos fallos que dejaban a la usuaria atascada están arreglados: si el texto no llega, la tarjeta se muestra igual a los 2 s (antes quedaba invisible en opacidad 0) y el plan B de pegar a mano funciona dentro del iframe.
+- **Más formatos de pegado cazados con sondas** (49 + 12 casos): caracteres invisibles (zero-width, BOM, word joiner) que perdían el vuelo entero; ruta con guion + Dep/Arr (`EK185 DXB-BCN Dep 08:15 Arr 12:50`); frase en prosa (`Flight EK185 from DXB to BCN departs 08:15 arrives 12:50 on 13 Dec 2026`); destino tras la hora de llegada; y la hora del autobús detrás de su etiqueta (`15:00 Bus to hotel` alargaba el servicio 2 h 10 min) — espejo del caso "Bus 15:00" del ciclo 17, que ya se filtraba.
+- **Pruebas:** 2058 comprobaciones en 47 suites, 0 fallos (158 nuevas en este ciclo: 83 del parser + 75 de la interfaz; la suite del ciclo 24 creció de 52 a 58 con la apertura directa sin `?magic`). Nota: el recuento de las suites anteriores mide 1900, no 1934 como se documentó en la v3.23 — los conteos por suite se habían quedado desactualizados en varios ciclos; el total nuevo es el medido de nuevo, suite por suite.
 
 ## Novedades de la v3.23 (ciclo 24)
 
@@ -216,7 +224,7 @@
 - Standby `0600-1800` sin dos puntos, códigos desconocidos marcados como no interpretados (nunca como libres), 24 aeropuertos nuevos (KTM, NAP, AYT…; 173 en total).
 - El marcador espera de verdad a que el portapapeles termine; con el cuadro vacío ya no queda un .ics viejo listo para importar.
 
-## Pruebas: 1934 comprobaciones, 0 fallos
+## Pruebas: 2058 comprobaciones, 0 fallos
 
 ```bash
 node test-rostercal.mjs       # diciembre 2026: vuelos, husos, cruce de año (40)
@@ -263,8 +271,10 @@ node test-rostercal-ciclo22.mjs  # DUTY con/sin horas, rango DUTY, guarda "Duty 
 node test-rostercal-ciclo22-ui.mjs  # interfaz: pegar DUTY / DUTY solo / cabecera + XX / Dubái-Barcelona (sin DUB) / FIH / NBJ, diciembre 2026, pista de formatos, versión v3.21 (46)
 node test-rostercal-ciclo23.mjs  # ciudad entre paréntesis tras el código IATA, STD/DEP con fecha y ruta, RECURRENT, año que se comía como número de vuelo (EK2026), XXX como aeropuerto desconocido (no día libre), STD sola como "parece un vuelo", controles RST/GND y bare sin número, diciembre 2026, .ics v3.22 (39)
 node test-rostercal-ciclo23-ui.mjs  # interfaz: pegar DXB (Dubai) / STD con fecha / RECURRENT / EK185 antes de la fecha (.ics EK185, no EK2026) / STD sola / STD con XXX, diciembre 2026, pista de formatos, versión v3.22 (47)
-node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.23 (21)
-node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, modo normal), versión v3.23 (52)
+node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.24 (21)
+node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.24 (58)
+node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.24 (83)
+node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.24 (75)
 ```
 
 Diciembre 2026 verificado en UTC contra el roster real: EK215 04:45Z→22:14Z (llega el mismo día calendario pese a 17:29), EK216 00:03Z→16:02Z 3 dic, EK185 04:15Z→11:50Z, EK186 14:30Z→21:00Z (01:00 DXB 15 dic), EK220 01:20Z→15:10Z 28 dic, EK188 19:40Z 1 ene 2027→02:10Z 2 ene (cruce de año), AJA1 02:45Z→11:30Z. 8 días XX y 6 LV de día completo; 15, 20 y 24 dic sin evento; EK538/566/219/187 sin llegada inventada.

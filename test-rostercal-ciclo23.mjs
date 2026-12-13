@@ -112,7 +112,7 @@ check("Control RST: sigue sin interpretarse", r.events.length === 0 && r.unparse
 r = parseRoster("13-Dec-26 GND", O);
 check("Control GND: sigue sin interpretarse", r.events.length === 0 && r.unparsed.some((u) => u.reason.includes("GND")));
 
-// 6) Regresión diciembre 2026 + .ics v3.23 + tablas.
+// 6) Regresión diciembre 2026 + .ics v3.24 + tablas.
 {
   const txt = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rDec = parseRoster(txt, O);
@@ -120,10 +120,10 @@ check("Control GND: sigue sin interpretarse", r.events.length === 0 && r.unparse
   check("Diciembre 2026: 4 tramos sin interpretar", rDec.unparsed.length === 4, `n=${rDec.unparsed.length}`);
   check("Diciembre 2026: EK185 04:15Z->11:50Z", flights(rDec).find((f) => f.flightNum === "EK185")?.depUTC.toISOString() === "2026-12-13T04:15:00.000Z");
   const ics = generateICS(rDec.events);
-  check("ICS v3.23: 24 eventos, CRLF, PRODID v3.23", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.23//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
-  check("ICS v3.23: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.24: 24 eventos, CRLF, PRODID v3.24", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.24//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
+  check("ICS v3.24: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.23 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.23//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.24 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.24//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 import { AIRPORTS } from "/home/hatch/workspace/rostercal-mejorado/airports.js";
 import { EVENT_CODES } from "/home/hatch/workspace/rostercal-mejorado/event_codes.js";

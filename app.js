@@ -152,9 +152,31 @@ const GATE_RE = `E[-\\s]?GATE(?:\\s+(?:CLOSES?|CLOSE|CIERRA|TIME|HORA))?\\s*[:.]
 // Por eso el "Check-in" de la lista exige el "closes/close/cierra" detrás.
 const NON_DUTY_LABEL_RE = /(?:TIME\s+AWAY|BLOCK\s+HOURS?|BLOCK\s+TIME|DURATION|DURACI[OÓ]N|FLIGHT\s+TIME|TIEMPO\s+DE\s+VUELO|TIEMPO\s+TOTAL|TOTAL\s+TIME|BUS|HOTEL|ACCOMMODATION|ALOJAMIENTO|MOTEL|HOSTEL|PICKUP|TRANSFER|SHUTTLE|E[- ]?GATE|GATE|BOARDING|EMBARQUE|CHECK[-\s]?IN\s+(?:CLOSES?|CLOSE|CIERRA))\b/i;
 const PLACE_LABEL_RE = /(?:BUS|HOTEL|ACCOMMODATION|ALOJAMIENTO|MOTEL|HOSTEL|PICKUP|TRANSFER|SHUTTLE|E[- ]?GATE|GATE)\b/i;
-function timeHasNonDutyLabel(segment, timeIndex, prevTimeEnd) {
+// Etiqueta de transporte/puerta DESPUÉS de una hora ("15:00 Bus to
+// hotel", "05:15 Bus to airport"): la hora es la del autobús, no del
+// servicio. Es el espejo del caso de antes (etiqueta delante de la hora).
+const AFTER_LABEL_RE = /\b(?:BUS|SHUTTLE|TRANSFER|PICK[- ]?UP|E[- ]?GATE|GATE|BOARDING|EMBARQUE)\b/i;
+function timeHasNonDutyLabel(segment, timeIndex, prevTimeEnd, timeEnd) {
   if (NON_DUTY_LABEL_RE.test(segment.slice(prevTimeEnd, timeIndex))) return true;
-  return PLACE_LABEL_RE.test(segment.slice(Math.max(0, timeIndex - 48), timeIndex));
+  if (PLACE_LABEL_RE.test(segment.slice(Math.max(0, timeIndex - 48), timeIndex))) return true;
+  // Etiqueta DESPUÉS de la hora ("15:00 Bus to hotel"): la hora es la
+  // del autobús, no del servicio (cazado en el ciclo 25: el evento
+  // terminaba a las 15:00 en vez de en la llegada, 2 h 10 min tarde).
+  // Solo valen etiquetas de transporte/puerta: "Hotel" detrás de una
+  // hora no descalifica (podría ser el fin de servicio seguido de la
+  // línea del hotel, "13:20\nHotel: Melia Sky"), ni "Duty End" ni
+  // "Arrival", que van detrás de su hora y sí cuentan. Y la etiqueta
+  // pertenece a la hora SIGUIENTE si tras ella viene una hora ("13:20
+  // Bus 15:00": el bus es el de las 15:00, no el de las 13:20 — ese
+  // 13:20 sí es fin de servicio, ciclo 17).
+  const end = timeEnd ?? timeIndex + (segment.slice(timeIndex).match(/^\d{1,2}[:.]\d{2}(?::\d{2})?/)?.[0].length || 0);
+  const after = segment.slice(end, end + 40);
+  const lm = after.match(AFTER_LABEL_RE);
+  if (lm) {
+    const rest = after.slice(lm.index + lm[0].length);
+    if (!/^\s*\d{1,2}[:.]\d{2}/.test(rest)) return true;
+  }
+  return false;
 }
 function hhmm(h, mi) { return `${String(h).padStart(2, "0")}:${String(mi).padStart(2, "0")}`; }
 function dateKey(y, mo, d) { return `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`; }
@@ -425,6 +447,40 @@ function normalizeLabelledFlights(clean) {
   // "AJA" viene un dígito, no un paréntesis. "TRG (…)" tampoco: TRG
   // no es un aeropuerto.
   clean = clean.replace(/\b([A-Z]{3})\s*\([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .'\-]{1,30}\)/gi, (m, code) => (AIRPORTS[code.toUpperCase()] ? code.toUpperCase() : m));
+  // Ruta con guion + etiquetas Dep/Arr: "EK185 DXB-BCN Dep 08:15 Arr
+  // 12:50" (resumen de viaje: la ruta va con guion y las horas con
+  // etiquetas). Sin reescribir, el vuelo se perdía entero: el strip de
+  // etiquetas de abajo quitaba "Dep" pero dejaba "Arr 12:50" suelto y
+  // el regex de vuelos no casaba (cazado en el ciclo 25). Van ANTES del
+  // strip, para que no las rompa. Solo si los dos aeropuertos están en
+  // la tabla y las dos horas son válidas.
+  clean = clean.replace(/EK[-\s]*(\d{1,4}[A-Z]?)\s+([A-Z]{3})\s*-\s*([A-Z]{3})\s+(?:DEP\.?|DEPARTS?|DEPARTURE)(?:\s+AT)?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?)\s+(?:ARR\.?|ARRIVES?|ARRIVAL)(?:\s+AT)?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?)/gi, (m, num, o, d, dep, arr) => {
+    if (!AIRPORTS[o] || !AIRPORTS[d] || !parseHHMM(dep) || !parseHHMM(arr)) return m;
+    const n = String(+num.replace(/[A-Z]$/, "")) + (/[A-Z]$/.test(num) ? num.slice(-1) : "");
+    return `EK${n} ${o} ${dep} ${d} ${arr}`;
+  });
+  // Frase en prosa con from/to: "Flight EK185 from DXB to BCN departs
+  // 08:15 arrives 12:50 on 13 Dec 2026" (correo de confirmación: la ruta
+  // va en palabras y la fecha al final). Sin reescribir, el vuelo se
+  // perdía entero (cazado en el ciclo 25). La fecha del final la sigue
+  // resolviendo el parser como fecha al final. Exige el número EK y las
+  // dos etiquetas, para no tocar prosa sin vuelo.
+  clean = clean.replace(/EK[-\s]*(\d{1,4}[A-Z]?)\s+(?:FROM\s+)?([A-Z]{3})\s+TO\s+([A-Z]{3})\s+(?:DEPARTS?|DEPARTURE)(?:\s+AT)?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?)\s+(?:ARRIVES?|ARRIVAL)(?:\s+AT)?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?)/gi, (m, num, o, d, dep, arr) => {
+    if (!AIRPORTS[o] || !AIRPORTS[d] || !parseHHMM(dep) || !parseHHMM(arr)) return m;
+    const n = String(+num.replace(/[A-Z]$/, "")) + (/[A-Z]$/.test(num) ? num.slice(-1) : "");
+    return `EK${n} ${o} ${dep} ${d} ${arr}`;
+  });
+  // Etiquetas con el destino al final: "EK185 DXB Dep 08:15 Arr 12:50
+  // BCN" (columnas reordenadas: el destino viene tras la hora de
+  // llegada). Sin reescribir, el vuelo se perdía entero (cazado en el
+  // ciclo 25). No se come el caso normal ("DXB Dep 08:15 BCN Arr
+  // 12:50", que ya resuelve el strip): ahí el destino va antes de Arr
+  // y este patrón no casa.
+  clean = clean.replace(/EK[-\s]*(\d{1,4}[A-Z]?)\s+([A-Z]{3})\s+(?:DEP\.?|DEPARTS?|DEPARTURE)(?:\s+AT)?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?)\s+(?:ARR\.?|ARRIVES?|ARRIVAL)(?:\s+AT)?\s+(\d{1,2}[:.]\d{2}(?::\d{2})?)\s+([A-Z]{3})/gi, (m, num, o, dep, arr, d) => {
+    if (!AIRPORTS[o] || !AIRPORTS[d] || !parseHHMM(dep) || !parseHHMM(arr)) return m;
+    const n = String(+num.replace(/[A-Z]$/, "")) + (/[A-Z]$/.test(num) ? num.slice(-1) : "");
+    return `EK${n} ${o} ${dep} ${d} ${arr}`;
+  });
   // Etiquetas de salida/llegada entre el aeropuerto y la hora ("DXB
   // Departs 08:15 BCN Arrives 12:50", "DXB Dep. 08:15 BCN Arr. 12:50",
   // "DXB Departure 08:15", "DXB Salida 08:15"): el regex de vuelos
@@ -753,7 +809,12 @@ function splitDayBlocks(text, opts = {}) {
   // se convierte, pero es una duración, no una hora de vuelo: no la coge
   // ni el report (va detrás del vuelo) ni el fin de servicio (fuera de
   // su ventana de 3 h).
-  let clean = String(text || "").replace(/\u00a0/g, " ").replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]/g, "-").replace(/[→⇒]/g, "-").replace(/\r\n?/g, "\n")
+  // Caracteres invisibles (zero-width space U+200B, BOM U+FEFF, word
+  // joiner U+2060): el copiar de una web los mete dentro de las palabras
+  // y el vuelo se perdía entero sin aviso (cazado en el ciclo 25: un
+  // U+200B entre la fecha y el EK185 dejaba 0 eventos). Se borran antes
+  // que nada, porque rompen hasta los marcadores de fecha.
+  let clean = String(text || "").replace(/[\u200B\u200C\u200D\uFEFF\u2060]/g, "").replace(/\u00a0/g, " ").replace(/[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]/g, "-").replace(/[→⇒]/g, "-").replace(/\r\n?/g, "\n")
     // Fecha partida en dos líneas por una extracción de PDF ("13\nDec-26"):
     // el día queda solo en una línea y el mes en la siguiente, y sin
     // juntarlos el texto entero se rechazaba como si no trajera fechas
@@ -1846,7 +1907,7 @@ function extractFlights(block, chunk, upper, ctx) {
       const afterTimes = [];
       let prevEnd = 0;
       for (const x of rawAfter) {
-        if (!timeHasNonDutyLabel(segAfter, x.index, prevEnd)) {
+        if (!timeHasNonDutyLabel(segAfter, x.index, prevEnd, x.index + x[0].length)) {
           const t = parseHHMM(x[1]);
           if (t) afterTimes.push(t);
         }
@@ -1986,7 +2047,7 @@ function dutyEndFromSegment(segAfter, arrUTC, dest, depUTC) {
     // (llegada a llegada+3 h) ya lo excluye, y el report lo recogen
     // repFromBeforeFlight y el report detrás del vuelo.
     const checkinAfter = /\bCHECK[- ]?IN\b/i.test(segAfter.slice(prevEnd, x.index)) || /\bCHECK[- ]?IN\b/i.test(segAfter.slice(Math.max(0, x.index - 48), x.index));
-    if (!inRange && !checkinAfter && !timeHasNonDutyLabel(segAfter, x.index, prevEnd)) {
+    if (!inRange && !checkinAfter && !timeHasNonDutyLabel(segAfter, x.index, prevEnd, xEnd)) {
       const t = parseHHMM(x[1]);
       if (t && (durMin === null || t.h * 60 + t.mi !== durMin)) times.push(t);
     }
@@ -2038,7 +2099,7 @@ function repFromBeforeFlight(segment, dep) {
   const times = [];
   let prevEnd = 0;
   for (const x of rawTimes) {
-    if (!timeHasNonDutyLabel(segment, x.index, prevEnd)) {
+    if (!timeHasNonDutyLabel(segment, x.index, prevEnd, x.index + x[0].length)) {
       const t = parseHHMM(x[1]);
       if (t) times.push(t);
     }
@@ -2185,7 +2246,7 @@ export function generateICS(events) {
   const stamp = fmtUTC(new Date());
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0",
-    "PRODID:-//RosterCal v3.23//Emirates Crew Schedule//EN",
+    "PRODID:-//RosterCal v3.24//Emirates Crew Schedule//EN",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${CALENDAR_NAME}`,
     "X-WR-TIMEZONE:Asia/Dubai",

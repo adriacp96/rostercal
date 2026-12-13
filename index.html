@@ -9,6 +9,32 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RosterCal">
 <meta name="description" content="Convierte tu roster de Emirates en eventos de calendario. Todo en tu teléfono, nada se sube a ningún servidor.">
+<script>
+  // Sin flash: la vista Magic es la principal siempre; la estándar solo
+  // se ve en "Revisar eventos". Se marca antes del primer frame (v2).
+  (function () {
+    document.documentElement.classList.add('is-magic-mode', 'magic-transparent');
+  })();
+</script>
+<style>
+  html.is-magic-mode,
+  html.is-magic-mode body {
+    background: transparent !important;
+    background-color: transparent !important;
+  }
+  html.is-magic-mode body::before,
+  html.is-magic-mode body::after,
+  html.is-magic-mode header,
+  html.is-magic-mode footer,
+  html.is-magic-mode #standard-ui-view {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
+  html.is-magic-mode #magic-mode-view {
+    display: flex !important;
+  }
+</style>
 <title>RosterCal — Roster Emirates → Calendario</title>
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,12 +42,14 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="magic-bg-blur" hidden></div>
+
 <header class="topbar">
   <div class="brand"><span class="logo" aria-hidden="true">✈️</span><div><h1>RosterCal</h1><p>Emirates · Cabin Crew</p></div></div>
   <span class="privacy-badge">🔒 100% en tu teléfono</span>
 </header>
 
-<main id="standard-ui-view">
+<main id="standard-ui-view" hidden>
   <button id="btn-back-magic" class="btn secondary" type="button" hidden>← Volver a Magic</button>
   <p class="lede">Copia tu roster desde la vista <strong>Print/email</strong> del portal, pulsa un botón y todo el mes entra en tu calendario con las horas correctas, estés en el huso horario que estés.</p>
 
@@ -99,32 +127,166 @@
   </section>
 </main>
 
-<!-- Vista Magic (bookmarklet de magicroster / rostercal.click): la app se
-     abre en un iframe transparente sobre la vista Print del roster y
-     recibe el texto con postMessage. Solo se muestra con ?magic=true. -->
-<section id="magic-view" class="magic-view" hidden aria-label="Magic Roster">
-  <div class="magic-card" role="dialog" aria-label="Resumen del roster">
-    <p class="magic-eyebrow">🪄 Magic Roster</p>
-    <h2 id="magic-month-title">Roster</h2>
-    <p id="magic-subtitle" class="magic-subtitle"></p>
-    <div class="magic-stats" aria-label="Estadísticas del mes">
-      <div class="magic-stat"><span id="stat-flights" class="magic-num">0</span><span class="magic-lbl">Vuelos</span></div>
-      <div class="magic-stat"><span id="stat-hours" class="magic-num">0h</span><span class="magic-lbl">Horas de servicio</span></div>
-      <div class="magic-stat"><span id="stat-layovers" class="magic-num">0</span><span class="magic-lbl">Layovers</span></div>
-      <div class="magic-stat"><span id="stat-off" class="magic-num">0</span><span class="magic-lbl">Libres</span></div>
-      <div class="magic-stat"><span id="stat-events" class="magic-num">0</span><span class="magic-lbl">Eventos</span></div>
+<!-- Vista Magic (bookmarklet de magicroster / rostercal.click): ES la vista
+     principal de la app, siempre — al abrir con ?magic=true desde el
+     bookmarklet y al abrir la app directamente. Diseño de la v2 (tarjeta
+     de cristal oscura, instrumento de vuelo animado, bento de
+     estadísticas), adaptado al motor v3. La vista estándar de pegar el
+     roster solo es la pantalla de "Revisar eventos". -->
+<section id="magic-mode-view" class="magic-overlay-viewport" aria-label="Resumen del roster">
+  <div class="magic-sheet">
+    <div class="magic-body-grid">
+
+      <div class="magic-col-hero">
+        <div class="magic-status-bar magic-stagger" style="--stagger-delay: 40ms;">
+          <div class="magic-status-pill">
+            <span class="aviation-beacon" aria-hidden="true"></span>
+            <span id="magic-status-label">RosterCal</span>
+          </div>
+          <div id="magic-month-title">Esperando tu roster…</div>
+        </div>
+
+        <div class="aviation-instrument magic-stagger" style="--stagger-delay: 80ms;">
+          <div class="aviation-horizon-glow" aria-hidden="true"></div>
+          <div class="aviation-radar-beam" aria-hidden="true"></div>
+
+          <svg class="magic-flight-svg" viewBox="0 0 400 106" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animación de ruta de vuelo">
+            <defs>
+              <linearGradient id="flightTrailGrad" x1="36" y1="78" x2="364" y2="78" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.05" />
+                <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#e0f2fe" stop-opacity="1" />
+              </linearGradient>
+              <linearGradient id="horizonArcGrad" x1="12" y1="88" x2="388" y2="88" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </linearGradient>
+              <filter id="jetGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="2.4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <path d="M 10 92 Q 200 72 390 92" stroke="url(#horizonArcGrad)" stroke-width="1" />
+            <g stroke="rgba(148,163,184,0.22)" stroke-width="1">
+              <line x1="100" y1="81" x2="100" y2="86" />
+              <line x1="150" y1="78" x2="150" y2="83" />
+              <line x1="200" y1="76" x2="200" y2="83" />
+              <line x1="250" y1="78" x2="250" y2="83" />
+              <line x1="300" y1="81" x2="300" y2="86" />
+            </g>
+
+            <circle cx="36" cy="78" r="10" class="radar-ring" stroke="rgba(56,189,248,0.45)" stroke-width="1" />
+            <circle cx="36" cy="78" r="3.5" fill="#38bdf8" />
+            <circle cx="36" cy="78" r="7" fill="#38bdf8" fill-opacity="0.16" />
+
+            <circle cx="364" cy="78" r="10" class="radar-ring radar-ring-delayed" stroke="rgba(52,211,153,0.45)" stroke-width="1" />
+            <circle cx="364" cy="78" r="3.5" fill="#34d399" />
+            <circle cx="364" cy="78" r="7" fill="#34d399" fill-opacity="0.16" />
+
+            <path id="flight-arc-track" d="M 36 78 Q 200 4 364 78" stroke="rgba(148,163,184,0.24)" stroke-width="1.5" stroke-dasharray="3.5 5" stroke-linecap="round" />
+
+            <path class="flight-contrail" pathLength="100" d="M 36 78 Q 200 4 364 78" stroke="url(#flightTrailGrad)" stroke-width="2" stroke-linecap="round" />
+
+            <g class="flight-aircraft" filter="url(#jetGlow)">
+              <animateMotion dur="5.4s" repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.37 0 0.63 1">
+                <mpath href="#flight-arc-track" />
+              </animateMotion>
+              <animate attributeName="opacity" values="0;1;1;1;0" keyTimes="0;0.08;0.5;0.9;1" dur="5.4s" repeatCount="indefinite" />
+              <path d="M 11 0 C 9.2 -1.05 5.4 -1.3 1.4 -1.3 L -4.2 -9.8 H -6.3 L -3.2 -1.3 L -8.6 -1.1 L -10.8 -4.4 H -12.1 L -10.9 0 L -12.1 4.4 H -10.8 L -8.6 1.1 L -3.2 1.3 L -6.3 9.8 H -4.2 L 1.4 1.3 C 5.4 1.3 9.2 1.05 11 0 Z" fill="#f8fafc" />
+              <circle cx="-4.8" cy="-9.2" r="1.15" fill="#38bdf8" class="nav-strobe" />
+              <circle cx="-4.8" cy="9.2" r="1.15" fill="#34d399" class="nav-strobe" />
+            </g>
+          </svg>
+
+          <div class="magic-waypoint-bar">
+            <div class="magic-waypoint">
+              <div id="magic-origin-code" class="magic-waypoint-code">DXB</div>
+              <div id="magic-origin-city" class="magic-waypoint-city">Dubai Base</div>
+            </div>
+            <div id="magic-route-summary" class="magic-route-pill">Emirates Crew Roster</div>
+            <div class="magic-waypoint magic-waypoint-right">
+              <div id="magic-dest-code" class="magic-waypoint-code magic-waypoint-code-dest">INTL</div>
+              <div id="magic-dest-city" class="magic-waypoint-city">Global Network</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="magic-title-block magic-stagger" style="--stagger-delay: 120ms;">
+          <h2 class="magic-heading">Roster Ready</h2>
+          <p id="magic-subtitle" class="magic-subtitle">Vuelos, descanso y check-ins listos para tu calendario.</p>
+        </div>
+      </div>
+
+      <div class="magic-col-data">
+        <div class="magic-stats-grid" aria-live="polite">
+          <div class="magic-stat-card magic-stagger" style="--stagger-delay: 160ms;">
+            <div class="magic-stat-head"><span class="magic-stat-label">Vuelos</span><span class="magic-stat-emoji" aria-hidden="true">🛫</span></div>
+            <div id="stat-flights" class="magic-stat-value">0</div>
+          </div>
+          <div class="magic-stat-card magic-stagger" style="--stagger-delay: 200ms;">
+            <div class="magic-stat-head"><span class="magic-stat-label">Horas</span><span class="magic-stat-emoji" aria-hidden="true">⏱️</span></div>
+            <div id="stat-hours" class="magic-stat-value">0h</div>
+          </div>
+          <div class="magic-stat-card magic-stagger" style="--stagger-delay: 240ms;">
+            <div class="magic-stat-head"><span class="magic-stat-label">Layovers</span><span class="magic-stat-emoji" aria-hidden="true">🏨</span></div>
+            <div id="stat-layovers" class="magic-stat-value">0</div>
+          </div>
+          <div class="magic-stat-card magic-stagger" style="--stagger-delay: 280ms;">
+            <div class="magic-stat-head"><span class="magic-stat-label">Turns</span><span class="magic-stat-emoji" aria-hidden="true">🔄</span></div>
+            <div id="stat-turnarounds" class="magic-stat-value">0</div>
+          </div>
+          <div class="magic-stat-card magic-stagger" style="--stagger-delay: 320ms;">
+            <div class="magic-stat-head"><span class="magic-stat-label">Libres</span><span class="magic-stat-emoji" aria-hidden="true">🏖️</span></div>
+            <div id="stat-off" class="magic-stat-value">0</div>
+          </div>
+          <div class="magic-stat-card magic-stagger" style="--stagger-delay: 360ms;">
+            <div class="magic-stat-head"><span class="magic-stat-label">Eventos</span><span class="magic-stat-emoji" aria-hidden="true">📅</span></div>
+            <div id="stat-events" class="magic-stat-value">0</div>
+          </div>
+        </div>
+
+        <div class="magic-actions magic-stagger" style="--stagger-delay: 400ms;">
+          <button id="magic-btn-export" type="button" disabled class="magic-primary-btn">
+            <svg id="magic-export-icon" class="magic-export-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 11 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            <span id="magic-export-label">Importar al calendario</span>
+          </button>
+          <div class="magic-secondary-bar">
+            <button id="magic-btn-review" type="button" class="magic-review-btn">Revisar eventos →</button>
+            <span class="magic-privacy-tag"><span aria-hidden="true">🔒</span><span>100% en tu teléfono</span></span>
+          </div>
+        </div>
+
+        <div id="magic-howto" class="magic-howto" hidden>
+          <p class="magic-howto-title">Así funciona, en 1 toque cada mes:</p>
+          <ol>
+            <li>Instala el marcador <strong>🪄 Magic Roster</strong> desde <a href="https://rostercal.click">rostercal.click</a>.</li>
+            <li>En el portal del roster, abre <strong>Print/email</strong>.</li>
+            <li>Toca el marcador y tu mes aparece aquí, listo para importar.</li>
+          </ol>
+        </div>
+
+        <p class="magic-manual"><button id="magic-btn-manual" class="linklike" type="button">¿No llegó el roster? Pégalo a mano</button></p>
+        <div id="magic-manual-box" hidden>
+          <label class="magic-manual-lbl" for="magic-manual-input">Texto del roster</label>
+          <textarea id="magic-manual-input" rows="4" placeholder="Pega aquí el texto del roster…" aria-label="Texto del roster pegado a mano"></textarea>
+          <button id="magic-btn-manual-go" class="btn secondary" type="button">Generar eventos</button>
+        </div>
+      </div>
+
     </div>
-    <p id="magic-route-summary" class="magic-route"></p>
-    <p class="magic-dest"><span id="magic-dest-code" class="magic-dest-code"></span> <span id="magic-dest-city"></span></p>
-    <div class="magic-actions">
-      <button id="magic-btn-export" class="btn primary big" type="button" disabled>📅 Importar al calendario</button>
-      <button id="magic-btn-review" class="btn secondary" type="button">Revisar eventos</button>
-    </div>
-    <p class="hint" id="magic-status" aria-live="polite">Leyendo tu roster…</p>
   </div>
 </section>
 
-<footer><p>RosterCal v3.23 · Hecho para tripulación de Emirates · Funciona sin conexión una vez instalada</p></footer>
+<footer><p>RosterCal v3.24 · Hecho para tripulación de Emirates · Funciona sin conexión una vez instalada</p></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="ui.js"></script>
 </body>

@@ -199,13 +199,13 @@ async function pasteAndConvert() {
 }
 
 async function importICS() {
-  if (!lastICS) return;
+  if (!lastICS) return false;
   try {
     const file = new File([lastICS], lastFileName, { type: "text/calendar" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: "Roster Emirates" });
       showToast("Compartido. Elige Calendario y pulsa Añadir todo.", "ok");
-      return;
+      return true;
     }
   } catch (err) {
     // Cancelar la hoja Compartir (AbortError) NO es un fallo: la usuaria
@@ -213,9 +213,10 @@ async function importICS() {
     // y el teléfono descargaba un archivo que nadie había pedido
     // (cazado en el ciclo 8). Solo se cae a descarga si compartir falló
     // de verdad (p. ej. NotAllowedError).
-    if (err && err.name === "AbortError") { showToast("Importación cancelada.", "err"); return; }
+    if (err && err.name === "AbortError") { showToast("Importación cancelada.", "err"); return false; }
   }
   downloadICS();
+  return true;
 }
 
 function downloadICS() {
@@ -243,22 +244,35 @@ async function copyBookmarklet() {
 }
 
 // ---------- Modo Magic (bookmarklet de magicroster / rostercal.click) ----------
-// Protocolo exacto de la v2, que es lo que espera el bookmarklet:
-//  ?magic=true en la URL → la app avisa ROSTERCAL_BOOTED al padre,
-//  recibe {type:'ROSTER_DATA', text} con el texto del roster, lo parsea,
-//  muestra la vista compacta y avisa ROSTERCAL_MAGIC_READY. Escape o
-//  clic fuera de la tarjeta → ROSTERCAL_CLOSE al padre. La v3.22 lo
-//  perdió entero (ciclo 24: el iframe quedaba vacío y el texto se perdía).
+// La vista Magic ES la vista principal de la app, SIEMPRE: es lo que se
+// abre al pulsar el bookmarklet y también al abrir la app directamente.
+// La vista estándar de pegar el roster era la web de pruebas y se quedó
+// como principal por accidente (ciclo 25): ahora solo es la pantalla de
+// "Revisar eventos". El diseño es el de la v2 (tarjeta de cristal oscura,
+// instrumento de vuelo animado, bento de estadísticas), adaptado al motor
+// v3. El protocolo no cambia: ROSTERCAL_BOOTED / ROSTER_DATA /
+// ROSTERCAL_MAGIC_READY / ROSTERCAL_CLOSE, ?magic=true.
 const MAGIC_MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-let isMagicMode = false;
+// Si el texto no llega, la tarjeta no puede quedarse invisible (opacity 0
+// hasta MAGIC_READY): a los 2 s se muestra igual, con el plan B de pegar
+// a mano. Sin esto, el fallback del bookmarklet (mostrar el iframe a los
+// 1,8 s) revelaba una tarjeta invisible y la usuaria no podía hacer nada.
+const MAGIC_READY_FALLBACK_MS = 2000;
+const MAGIC_EXPORT_FEEDBACK_MS = 2400;
+let isMagicMode = false; // ?magic=true (protocolo del bookmarklet)
 let isMagicEmbedded = false;
 let lastMagicPayload = null;
 let magicReadySignaled = false;
+let magicExportTimer = null;
 
 function magicPost(msg) {
   // Solo hay padre que avisar dentro del iframe del bookmarklet; en
-  // standalone (?magic=true abierto directo) no hay a quién avisar.
+  // standalone (apertura directa) no hay a quién avisar.
   try { if (isMagicEmbedded && window.parent) window.parent.postMessage(msg, "*"); } catch { /* sin padre: no-op */ }
+}
+
+function markMagicReadyVisual() {
+  $("magic-mode-view")?.classList.add("magic-ready");
 }
 
 function signalMagicReady() {
@@ -266,7 +280,7 @@ function signalMagicReady() {
   magicReadySignaled = true;
   const done = () => {
     magicPost({ type: "ROSTERCAL_MAGIC_READY" });
-    $("magic-view")?.classList.add("magic-ready");
+    markMagicReadyVisual();
   };
   // Doble rAF como en la v2 (la tarjeta ya está pintada cuando el padre
   // la muestra); sin rAF (tests) se avisa directamente.
@@ -275,15 +289,22 @@ function signalMagicReady() {
   } else done();
 }
 
+function hideMagicHowto() {
+  const h = $("magic-howto");
+  if (h) h.hidden = true;
+}
+
 // Estadísticas de la vista compacta: vuelos, horas de servicio, layovers,
-// días libres, eventos y destinos (mismo contenido que la v2, adaptado a
-// la forma de los eventos de la v3: kind flight/layover/turnaround y
-// category off para los días libres de día completo).
+// turnarounds (aparte, como en la v2), días libres, eventos y destinos
+// (mismo contenido que la v2, adaptado a la forma de los eventos de la
+// v3: kind flight/layover/turnaround y category off para los días libres
+// de día completo).
 function updateMagicStats() {
   if (!lastResult) return;
   const { events } = lastResult;
   const flights = events.filter((e) => e.kind === "flight");
-  const layovers = events.filter((e) => e.kind === "layover" || e.kind === "turnaround");
+  const layovers = events.filter((e) => e.kind === "layover");
+  const turnarounds = events.filter((e) => e.kind === "turnaround");
   const off = events.filter((e) => e.category === "off" && e.isAllDay);
   let ms = 0;
   for (const f of flights) if (f.startUtc && f.endUtc) ms += f.endUtc - f.startUtc;
@@ -305,6 +326,7 @@ function updateMagicStats() {
   setText("stat-flights", String(flights.length));
   setText("stat-hours", `${hours}h`);
   setText("stat-layovers", String(layovers.length));
+  setText("stat-turnarounds", String(turnarounds.length));
   setText("stat-off", String(off.length));
   setText("stat-events", String(events.length));
   if (dests.length) {
@@ -317,13 +339,12 @@ function updateMagicStats() {
     setText("magic-dest-city", m ? m[1] : "");
     setText("magic-route-summary", dests.length === 1 ? `1 destino · ${dests[0]}` : `${dests.length} destinos · ${dests.slice(0, 3).join(" · ")}`);
   } else {
-    setText("magic-route-summary", events.length ? `${events.length} duties verificados` : "Sin duties detectados");
-    setText("magic-dest-code", "");
-    setText("magic-dest-city", "");
+    setText("magic-route-summary", events.length ? `${events.length} duties verificados` : "Emirates Crew Roster");
+    setText("magic-dest-code", "INTL");
+    setText("magic-dest-city", "Global Network");
   }
-  setText("magic-subtitle", events.length ? `${events.length} eventos de calendario verificados con husos horarios reales.` : "");
-  setText("magic-status", events.length
-    ? `${events.length} eventos listos. Pulsa “Importar al calendario” o “Revisar eventos” para verlos uno a uno.`
+  setText("magic-subtitle", events.length
+    ? `${events.length} eventos de calendario verificados con husos horarios reales.`
     : "No se detectó ningún evento en ese roster. Pulsa “Revisar eventos” para ver el texto y los avisos.");
   const exp = $("magic-btn-export");
   if (exp) exp.disabled = events.length === 0;
@@ -337,12 +358,30 @@ function handleMagicData(text) {
   const input = $("input");
   if (input) input.value = text;
   convert();
-  if (isMagicMode) {
-    updateMagicStats();
-    // Aunque el parseo falle (0 eventos), se avisa: si no, el padre se
-    // queda en el cargador y la usuaria no ve ni el error.
-    signalMagicReady();
-  }
+  hideMagicHowto();
+  updateMagicStats();
+  // Aunque el parseo falle (0 eventos), se avisa: si no, el padre se
+  // queda en el cargador y la usuaria no ve ni el error.
+  if (isMagicMode) signalMagicReady();
+}
+
+// Exportar desde Magic: mismo importICS de la vista estándar, con el
+// feedback visual de la v2 (botón verde + "¡Exportado!" 2,4 s).
+async function onMagicExport() {
+  const ok = await importICS();
+  if (!ok) return;
+  const btn = $("magic-btn-export");
+  const label = $("magic-export-label");
+  const icon = $("magic-export-icon");
+  if (btn) btn.classList.add("is-exported");
+  if (label) label.textContent = "¡Exportado al calendario!";
+  if (icon) icon.innerHTML = '<path d="M20 6 9 17l-5-5" />';
+  clearTimeout(magicExportTimer);
+  magicExportTimer = setTimeout(() => {
+    if (btn) btn.classList.remove("is-exported");
+    if (label) label.textContent = "Importar al calendario";
+    if (icon) icon.innerHTML = '<path d="M12 3v12" /><path d="m7 11 5 5 5-5" /><path d="M5 20h14" />';
+  }, MAGIC_EXPORT_FEEDBACK_MS);
 }
 
 // "Revisar eventos": salir de la vista compacta a la vista estándar
@@ -351,12 +390,14 @@ function enterMagicReview() {
   document.documentElement?.classList.remove("is-magic-mode", "magic-transparent");
   document.body?.classList.remove("magic-transparent");
   if (isMagicEmbedded) document.body?.classList.add("magic-review-embedded");
-  const mv = $("magic-view");
-  if (mv) { mv.hidden = true; mv.classList.remove("flex"); }
+  const mv = $("magic-mode-view");
+  if (mv) mv.hidden = true;
   const std = $("standard-ui-view");
   if (std) std.hidden = false;
   const back = $("btn-back-magic");
   if (back) back.hidden = false;
+  const blur = $("magic-bg-blur");
+  if (blur) blur.hidden = true;
 }
 
 function exitMagicReview() {
@@ -365,10 +406,12 @@ function exitMagicReview() {
   document.body?.classList.remove("magic-review-embedded");
   const std = $("standard-ui-view");
   if (std) std.hidden = true;
-  const mv = $("magic-view");
-  if (mv) { mv.hidden = false; mv.classList.add("flex", "magic-ready"); }
+  const mv = $("magic-mode-view");
+  if (mv) { mv.hidden = false; mv.classList.add("magic-ready"); }
   const back = $("btn-back-magic");
   if (back) back.hidden = true;
+  const blur = $("magic-bg-blur");
+  if (blur) blur.hidden = isMagicEmbedded;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -402,35 +445,67 @@ document.addEventListener("DOMContentLoaded", () => {
     if (q) { $("input").value = q; setTimeout(convert, 300); }
   } catch { /* ignorar */ }
 
-  // ?magic=true : vista compacta para el iframe del bookmarklet
-  // (magicroster / rostercal.click). Mismo protocolo que la v2.
+  // La vista Magic es la principal SIEMPRE (ciclo 25): se muestra al
+  // abrir la app, con o sin ?magic=true. El parámetro solo sigue
+  // mandando en el protocolo del bookmarklet (ROSTERCAL_BOOTED).
   let magicParam = false;
   try { magicParam = new URLSearchParams(location.search).get("magic") === "true"; } catch { /* ignorar */ }
   isMagicMode = magicParam;
   try { isMagicEmbedded = window.self !== window.top; } catch { isMagicEmbedded = false; }
-  if (isMagicMode) {
-    document.documentElement?.classList.add("is-magic-mode", "magic-transparent");
-    document.body?.classList.add("magic-transparent");
-    const std = $("standard-ui-view");
-    if (std) std.hidden = true;
-    const mv = $("magic-view");
-    if (mv) { mv.hidden = false; mv.classList.add("flex"); }
-    // En standalone (sin iframe) no hay padre que avise: se marca lista
-    // directamente, como hacía la v2 con su fondo blur interno.
-    if (isMagicEmbedded) magicPost({ type: "ROSTERCAL_BOOTED" });
-    else signalMagicReady();
+  document.documentElement?.classList.add("is-magic-mode", "magic-transparent");
+  document.body?.classList.add("magic-transparent");
+  const std = $("standard-ui-view");
+  if (std) std.hidden = true;
+  const mv = $("magic-mode-view");
+  if (mv) mv.hidden = false;
+  const blur = $("magic-bg-blur");
+  if (blur) blur.hidden = isMagicEmbedded;
+  if (isMagicEmbedded) {
+    // Embebido: el padre es el bookmarklet. Si el texto no llega, la
+    // tarjeta se muestra igual a los 2 s (ver MAGIC_READY_FALLBACK_MS).
+    setTimeout(() => { if (!magicReadySignaled) markMagicReadyVisual(); }, MAGIC_READY_FALLBACK_MS);
+    if (isMagicMode) magicPost({ type: "ROSTERCAL_BOOTED" });
+  } else {
+    // Apertura directa: fondo blur propio, cómo funciona el flujo real
+    // (no el pegado: eso era la web de pruebas) y vista lista.
+    const howto = $("magic-howto");
+    if (howto) howto.hidden = false;
+    signalMagicReady();
   }
-  if (isMagicMode && isMagicEmbedded) {
+  if (isMagicEmbedded) {
     // Clic fuera de la tarjeta o Escape: cerrar el overlay (lo quita el
     // bookmarklet al recibir ROSTERCAL_CLOSE).
-    const mv = $("magic-view");
     if (mv) mv.addEventListener("click", (e) => { if (e.target === mv) magicPost({ type: "ROSTERCAL_CLOSE" }); });
     window.addEventListener("keydown", (e) => { if (e.key === "Escape") magicPost({ type: "ROSTERCAL_CLOSE" }); });
   }
   window.addEventListener("message", (event) => {
     if (event && event.data && event.data.type === "ROSTER_DATA") handleMagicData(event.data.text);
   });
-  $("magic-btn-export")?.addEventListener("click", importICS);
+  $("magic-btn-export")?.addEventListener("click", onMagicExport);
   $("magic-btn-review")?.addEventListener("click", enterMagicReview);
   $("btn-back-magic")?.addEventListener("click", exitMagicReview);
+  // Plan B si el bookmarklet no manda el texto (modal vacío, selector
+  // cambiado, ROSTER_DATA perdido): pegar a mano dentro de la tarjeta
+  // Magic, sin salir del iframe. Usa el mismo camino que ROSTER_DATA
+  // (parseo + estadísticas + MAGIC_READY), así que el padre muestra la
+  // tarjeta igual que con el flujo automático (cazado en el ciclo 25:
+  // sin esto, si no llegaba el texto la usuaria se quedaba en "Leyendo
+  // tu roster…" sin ninguna forma de continuar).
+  $("magic-btn-manual")?.addEventListener("click", () => {
+    const box = $("magic-manual-box");
+    if (!box) return;
+    box.hidden = !box.hidden;
+    if (!box.hidden) $("magic-manual-input")?.focus();
+  });
+  $("magic-btn-manual-go")?.addEventListener("click", () => {
+    const t = $("magic-manual-input")?.value || "";
+    if (!t.trim()) {
+      const st = $("magic-subtitle");
+      if (st) st.textContent = "Pega primero el texto del roster.";
+      return;
+    }
+    handleMagicData(t);
+    const box = $("magic-manual-box");
+    if (box) box.hidden = true;
+  });
 });
