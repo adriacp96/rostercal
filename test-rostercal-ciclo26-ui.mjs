@@ -153,13 +153,13 @@ const magicZ = Number(css.match(/#magic-mode-view\s*\{[^}]*z-index:\s*(\d+)/s)?.
 check("Toast: z-index 200", toastZ === 200, `z=${toastZ}`);
 check("Toast: por encima de la vista Magic (100)", Number.isFinite(toastZ) && Number.isFinite(magicZ) && toastZ > magicZ, `toast=${toastZ} magic=${magicZ}`);
 
-// ============ FASE E: versión v3.27, 238 aeropuertos, sin fugas ============
+// ============ FASE E: versión v3.45, 238 aeropuertos, sin fugas ============
 const html = readFileSync(`${DIR}/index.html`, "utf8");
-check("HTML: pie v3.27", html.includes("RosterCal v3.27"));
+check("HTML: pie v3.45", html.includes("RosterCal v3.45"));
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("sw.js: caché rostercal-v3.27", sw.includes("rostercal-v3.27"));
+check("sw.js: caché rostercal-v3.45", sw.includes("rostercal-v3.45"));
 const icsFile = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo en disco: PRODID v3.27 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.27//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+check("ICS de ejemplo en disco: PRODID v3.45 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.45//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 const airportsSrc = readFileSync(`${DIR}/airports.js`, "utf8");
 check("airports.js: OPO presente", airportsSrc.includes("OPO: { city: \"Oporto\", iana: \"Europe/Lisbon\" }"));
 for (const f of ["app.js", "ui.js", "airports.js", "event_codes.js", "index.html", "styles.css", "sw.js", "bookmarklet.js", "manifest.json"]) {

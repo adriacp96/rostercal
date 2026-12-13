@@ -1,6 +1,6 @@
-// RosterCal v3.27 — sw.js. Service worker offline-first, solo para la app.
+// RosterCal v3.45 — sw.js. Service worker offline-first, solo para la app.
 // Sin red externa: todo lo que se cachea es local.
-const CACHE_NAME = "rostercal-v3.27";
+const CACHE_NAME = "rostercal-v3.45";
 const ASSETS = [
   "./",
   "./index.html",

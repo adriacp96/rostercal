@@ -36,6 +36,7 @@ function resetResult() {
   $("icsOut").value = "";
   $("resultCard").hidden = true;
   $("btn-import").disabled = true;
+  syncReviewEmpty();
   // La tarjeta Magic también se pone a cero (ver updateMagicStats).
   updateMagicStats();
 }
@@ -142,6 +143,7 @@ function convert() {
   updateMagicStats();
   if (events.length) hideMagicHowto();
   $("resultCard").hidden = false;
+  syncReviewEmpty();
   $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
   if (events.length === 0) showToast("No se encontró ningún evento. Revisa el texto.", "err");
   else showToast(`${events.length} eventos listos. Revisa la vista previa.`, "ok");
@@ -173,6 +175,20 @@ function refreshICS() {
     (unknownAirports.length ? `<br>⚠️ Aeropuerto(s) no en la tabla: ${unknownAirports.join(", ")}. Esos tramos no se importaron.` : "");
   $("icsOut").value = lastICS;
   $("btn-import").disabled = enabled.length === 0;
+  // El botón de exportar de la tarjeta Magic también se apaga cuando
+  // no queda ningún evento incluido: sin esto, tras desmarcar todos los
+  // eventos en Revisar eventos, el botón seguía activado y compartía
+  // un .ics vacío (solo cabeceras, sin eventos) — un archivo muerto
+  // que el calendario aceptaba sin decir nada (cazado en el ciclo 29).
+  const magicExp = $("magic-btn-export");
+  if (magicExp) magicExp.disabled = enabled.length === 0;
+  // Y las estadísticas de la tarjeta también se actualizan aquí: sin
+  // esto, al desmarcar eventos en Revisar eventos el botón se apagaba
+  // pero la tarjeta seguía diciendo "24 eventos" (cazado en el ciclo 30:
+  // desmarcar una escala dejaba layovers=2 y eventos=24, y "Ninguno"
+  // dejaba eventos=1). refreshICS() es el único sitio por el que pasan
+  // todos los cambios de selección (casilla, Todos, Ninguno).
+  updateMagicStats();
 }
 
 // "Seleccionar todos / Ninguno" en la vista previa (ciclo 7): marcar
@@ -213,6 +229,13 @@ async function pasteAndConvert() {
 
 async function importICS() {
   if (!lastICS) return false;
+  // Sin eventos incluidos (todos desmarcados en Revisar eventos), el
+  // .ics existe pero está vacío: no se comparte nada y se avisa, en vez
+  // de mandar al calendario un archivo sin eventos (ciclo 29).
+  if (lastResult && !lastResult.events.some((e) => e.enabled !== false)) {
+    showToast("No hay eventos incluidos para importar.", "err");
+    return false;
+  }
   try {
     const file = new File([lastICS], lastFileName, { type: "text/calendar" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -251,10 +274,31 @@ async function copyBookmarklet() {
   try {
     await navigator.clipboard.writeText(BOOKMARKLET);
     $("bmStatus").textContent = "Copiado. Pégalo como dirección de un marcador en Safari.";
+    showToast("Marcador copiado.", "ok");
   } catch {
     $("bmStatus").textContent = "No se pudo copiar. El código está en el archivo bookmarklet.js del repo.";
+    showToast("No se pudo copiar el marcador.", "err");
   }
 }
+
+// Aviso de revisión vacía: solo se ve en Revisar eventos cuando aún no
+// hay ningún resultado que revisar (ciclo 29: antes, entrar en revisión
+// sin roster mostraba la web de pruebas entera — héroe, cuadro de
+// pegado, explicaciones — porque era lo único visible).
+function syncReviewEmpty() {
+  const empty = $("review-empty");
+  if (!empty) return;
+  const std = $("standard-ui-view");
+  const inReview = std ? !std.hidden : false;
+  empty.hidden = !(inReview && !lastResult);
+}
+
+// Secciones de la vista estándar que eran la web de pruebas: en Revisar
+// eventos solo se ve la vista previa (la tarjeta de resultado) y el
+// aviso de vacío. El pegado manual vive en la tarjeta Magic; el mes y
+// el interruptor de layovers siguen en el DOM (ocultos) porque
+// convert() los lee de ahí.
+const REVIEW_HIDDEN_SECTIONS = ["sec-hero", "sec-paste", "sec-howto", "sec-hours", "sec-privacy"];
 
 // ---------- Modo Magic (bookmarklet de magicroster / rostercal.click) ----------
 // La vista Magic ES la vista principal de la app, SIEMPRE: es lo que se
@@ -319,7 +363,16 @@ function updateMagicStats() {
   // seguía mostrando 24 eventos con Importar activado, pero al pulsarlo
   // no pasaba nada (importICS rechaza el .ics vacío en silencio): la
   // usuaria veía un botón muerto (cazado en el ciclo 27).
-  const events = lastResult ? lastResult.events : [];
+  // Los números cuentan solo los eventos INCLUIDOS: si la usuaria
+  // desmarca eventos en Revisar eventos, la tarjeta y el botón de
+  // exportar tienen que reflejar lo que se va a importar de verdad
+  // (cazado en el ciclo 29: con todo desmarcado, la tarjeta seguía
+  // diciendo "1 evento verificado" con Importar activado). El mes del
+  // título, en cambio, se saca de TODOS los eventos del roster, para
+  // que no vuelva a "Esperando tu roster…" solo por haber excluido
+  // eventos.
+  const all = lastResult ? lastResult.events : [];
+  const events = all.filter((e) => e.enabled !== false);
   const flights = events.filter((e) => e.kind === "flight");
   const layovers = events.filter((e) => e.kind === "layover");
   const turnarounds = events.filter((e) => e.kind === "turnaround");
@@ -334,7 +387,7 @@ function updateMagicStats() {
   const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   // Mes con más eventos (el roster puede empezar el 30 del mes anterior).
   const monthCounts = {};
-  for (const e of events) monthCounts[e.date.slice(0, 7)] = (monthCounts[e.date.slice(0, 7)] || 0) + 1;
+  for (const e of all) monthCounts[e.date.slice(0, 7)] = (monthCounts[e.date.slice(0, 7)] || 0) + 1;
   const top = Object.entries(monthCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
   if (top) {
     const [y, mo] = top.split("-").map(Number);
@@ -363,11 +416,39 @@ function updateMagicStats() {
     setText("magic-dest-code", "INTL");
     setText("magic-dest-city", "Global Network");
   }
-  setText("magic-subtitle", events.length
+  setText("magic-subtitle", all.length && events.length === 0
+    ? "Has excluido todos los eventos: no se importará nada."
+    : events.length
     ? `${events.length} evento${events.length === 1 ? "" : "s"} de calendario ${events.length === 1 ? "verificado" : "verificados"} con husos horarios reales.`
     : "No se detectó ningún evento en ese roster. Pulsa “Revisar eventos” para ver el texto y los avisos.");
   const exp = $("magic-btn-export");
   if (exp) exp.disabled = events.length === 0;
+  updateMagicAlerts();
+}
+
+// Avisos en la propia tarjeta Magic: tramos sin interpretar, vuelos
+// cancelados y avisos del parser (retrasos, fin de servicio no
+// determinado...). Antes solo vivían en la vista de revisión: la
+// usuaria, que solo ve la tarjeta Magic, podía pulsar "Importar" sin
+// saber que 4 tramos de su mes no entraban (cazado en el ciclo 32 con
+// diciembre 2026). La línea es un botón que abre Revisar eventos.
+// No cambia con la selección de eventos: habla del parseo, no de lo
+// que se va a importar.
+function updateMagicAlerts() {
+  const el = $("magic-alerts");
+  if (!el) return;
+  const r = lastResult;
+  if (!r) { el.hidden = true; el.textContent = ""; return; }
+  const parts = [];
+  const nUnp = (r.unparsed || []).length;
+  if (nUnp) parts.push(`${nUnp} tramo${nUnp === 1 ? "" : "s"} sin interpretar`);
+  const nCxl = (r.cancelled || []).length;
+  if (nCxl) parts.push(`${nCxl} vuelo${nCxl === 1 ? "" : "s"} cancelado${nCxl === 1 ? "" : "s"}`);
+  const nWarn = (r.warnings || []).length;
+  if (nWarn) parts.push(`${nWarn} aviso${nWarn === 1 ? "" : "s"}`);
+  if (!parts.length) { el.hidden = true; el.textContent = ""; return; }
+  el.hidden = false;
+  el.textContent = `⚠️ ${parts.join(" · ")} — Revisar eventos →`;
 }
 
 function handleMagicData(text) {
@@ -406,6 +487,10 @@ async function onMagicExport() {
 
 // "Revisar eventos": salir de la vista compacta a la vista estándar
 // completa (con la vista previa y el .ics), sin salir del iframe.
+// En revisión solo se ve la vista previa: las secciones de la web de
+// pruebas (héroe, pegado, explicaciones) se ocultan — la usuaria solo
+// debe ver la tarjeta Magic y, para revisar, su vista previa (ciclo 29).
+// Si aún no hay resultado, se muestra el aviso de revisión vacía.
 function enterMagicReview() {
   document.documentElement?.classList.remove("is-magic-mode", "magic-transparent");
   document.body?.classList.remove("magic-transparent");
@@ -414,6 +499,8 @@ function enterMagicReview() {
   if (mv) mv.hidden = true;
   const std = $("standard-ui-view");
   if (std) std.hidden = false;
+  for (const id of REVIEW_HIDDEN_SECTIONS) { const s = $(id); if (s) s.hidden = true; }
+  syncReviewEmpty();
   const back = $("btn-back-magic");
   if (back) back.hidden = false;
   const blur = $("magic-bg-blur");
@@ -426,6 +513,8 @@ function exitMagicReview() {
   document.body?.classList.remove("magic-review-embedded");
   const std = $("standard-ui-view");
   if (std) std.hidden = true;
+  for (const id of REVIEW_HIDDEN_SECTIONS) { const s = $(id); if (s) s.hidden = false; }
+  syncReviewEmpty();
   const mv = $("magic-mode-view");
   if (mv) { mv.hidden = false; mv.classList.add("magic-ready"); }
   const back = $("btn-back-magic");
@@ -503,6 +592,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("magic-btn-export")?.addEventListener("click", onMagicExport);
   $("magic-btn-review")?.addEventListener("click", enterMagicReview);
+  $("magic-alerts")?.addEventListener("click", enterMagicReview);
   $("btn-back-magic")?.addEventListener("click", exitMagicReview);
   // Plan B si el bookmarklet no manda el texto (modal vacío, selector
   // cambiado, ROSTER_DATA perdido): pegar a mano dentro de la tarjeta
@@ -530,4 +620,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const box = $("magic-manual-box");
     if (box) box.hidden = true;
   });
+  // Pegar del portapapeles dentro de la tarjeta Magic: el mismo camino
+  // que ROSTER_DATA (parseo + estadísticas + MAGIC_READY), sin salir
+  // del iframe. Si el navegador no deja leer el portapapeles, se avisa
+  // y se deja el cuadro abierto para pegar a mano (ciclo 29).
+  $("magic-btn-manual-paste")?.addEventListener("click", async () => {
+    try {
+      const t = await navigator.clipboard.readText();
+      if (!t || !t.trim()) { showToast("El portapapeles está vacío. Copia primero el roster en SharePoint.", "err"); return; }
+      handleMagicData(t);
+      const inputEl = $("magic-manual-input");
+      if (inputEl) inputEl.value = "";
+      const box = $("magic-manual-box");
+      if (box) box.hidden = true;
+    } catch {
+      showToast("El navegador no dejó leer el portapapeles. Pega el texto a mano en el cuadro.", "err");
+      $("magic-manual-input")?.focus();
+    }
+  });
+  // El marcador plan B también se copia desde la tarjeta Magic: antes
+  // solo vivía en la sección de pruebas, que en revisión ya no se ve.
+  $("magic-btn-bookmarklet")?.addEventListener("click", copyBookmarklet);
 });

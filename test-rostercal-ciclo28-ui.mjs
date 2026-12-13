@@ -153,13 +153,13 @@ await sleep(60);
 check("C3 ROSTER_DATA diciembre: 24 eventos y 6 vuelos", ctxC.byId["stat-events"].textContent === "24" && ctxC.byId["stat-flights"].textContent === "6", `${ctxC.byId["stat-events"].textContent}/${ctxC.byId["stat-flights"].textContent}`);
 check("C3 ROSTER_DATA diciembre: título Diciembre 2026", ctxC.byId["magic-month-title"].textContent === "Diciembre 2026", ctxC.byId["magic-month-title"].textContent);
 
-// ============ FASE D: versión v3.27, pista y sin nada externo ============
+// ============ FASE D: versión v3.45, pista y sin nada externo ============
 const idx = readFileSync(`${DIR}/index.html`, "utf8");
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("D1 pie con v3.27", idx.includes("RosterCal v3.27 ·"), idx.match(/RosterCal v\d+\.\d+ ·/)?.[0] || "");
-check("D2 caché del service worker v3.27", sw.includes('"rostercal-v3.27"'));
-check("D3 .ics de ejemplo con PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//Emirates Crew Schedule//EN"));
+check("D1 pie con v3.45", idx.includes("RosterCal v3.45 ·"), idx.match(/RosterCal v\d+\.\d+ ·/)?.[0] || "");
+check("D2 caché del service worker v3.45", sw.includes('"rostercal-v3.45"'));
+check("D3 .ics de ejemplo con PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//Emirates Crew Schedule//EN"));
 check("D4 pista menciona los formatos nuevos del ciclo", idx.includes("LV 06-Dec-26 – 11-Dec-26") && idx.includes("December 6 - 11, 2026 LV") && idx.includes("Dep 08:15 Arr 12:50 EK185 DXB BCN"));
 const bad = [];
 for (const f of ["index.html", "app.js", "ui.js", "airports.js", "event_codes.js", "styles.css", "manifest.json", "sw.js", "bookmarklet.js"]) {

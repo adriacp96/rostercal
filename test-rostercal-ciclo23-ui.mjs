@@ -12,7 +12,7 @@
 //  5) Pegar "STD 13 Dec 2026, 08:15" solo caía como "sin asignación"
 //     en silencio; y "STD ... XXX YYY ... EK185" creaba un falso
 //     "Día libre (XXX)" (XXX es el marcador de aeropuerto desconocido).
-//  6) Versión v3.27 en pie, caché del service worker, PRODID del .ics,
+//  6) Versión v3.45 en pie, caché del service worker, PRODID del .ics,
 //     archivos del service worker y manifest.
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -131,17 +131,17 @@ check("index.html: la pista menciona \"RECURRENT 08:00-16:00\"", html.includes("
 check("index.html: la pista sigue mencionando \"DUTY 08:00-16:00\"", html.includes("DUTY 08:00-16:00"));
 check("index.html: la pista sigue mencionando \"STD 08:15 ETD 08:15\"", html.includes("STD 08:15 ETD 08:15"));
 
-// 8) La interfaz v3.27: versión y archivos sin URLs externas
+// 8) La interfaz v3.45: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.27", html.includes("RosterCal v3.27"));
-check("sw.js versión de caché v3.27", sw.includes("rostercal-v3.27"));
+check("index.html pie v3.45", html.includes("RosterCal v3.45"));
+check("sw.js versión de caché v3.45", sw.includes("rostercal-v3.45"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//"));
+check("ICS de ejemplo: PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 9) Todos los archivos que cachea el service worker existen.

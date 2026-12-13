@@ -139,7 +139,7 @@ check("control: EK185 13-14 Dec no es un rango de duty (0 eventos)", r.events.le
 r = parseRoster("December 2026\n13 EK185 DXB 08:15 BCN 12:50", O);
 check("control: cabecera de mes December 2026 + fila pelada", flights(r).length === 1 && flights(r)[0].date === "2026-12-13", `ev=${r.events.length}`);
 r = parseRoster("Flight EK185\nDeparture: 13 Dec 2026, 08:15\nArrival: 13 Dec 2026, 12:50\nDXB-BCN", O);
-check("control: ruta DESPUÉS de las etiquetas no se resuelve (ciclo 12)", r.events.length === 0 && r.unparsed.length === 1, `ev=${r.events.length} unp=${r.unparsed.length}`);
+check("control: ruta DESPUÉS de las etiquetas ya se resuelve (ciclo 44)", r.events.length === 1 && flights(r).length === 1 && iso(flights(r)[0].startUtc) === "2026-12-13T04:15:00.000Z" && iso(flights(r)[0].endUtc) === "2026-12-13T11:50:00.000Z" && r.unparsed.length === 0, `ev=${r.events.length} unp=${r.unparsed.length}`);
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50\nEK186 BCN 15:30 DXB 01:00", O);
 check("control: vuelta sin fecha cae en el día de la ida", r.events.length === 3 && flights(r).length === 2 && iso(flights(r)[1].depUTC) === "2026-12-13T14:30:00.000Z", `ev=${r.events.length}`);
 
@@ -153,7 +153,7 @@ check("EK186 evento report→fin servicio", flights(r).find((f) => f.flightNum =
 check("diciembre 2026: 4 sin interpretar", r.unparsed.length === 4, `unp=${r.unparsed.length}`);
 check("diciembre 2026: 15, 20 y 24 sin evento", !r.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
 const ics = generateICS(r.events);
-check(".ics con PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//Emirates Crew Schedule//EN"), ics.split("\r\n")[0]);
+check(".ics con PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//Emirates Crew Schedule//EN"), ics.split("\r\n")[0]);
 
 console.log(failures === 0 ? "CICLO 28 (PARSER): TODAS LAS COMPROBACIONES PASAN" : `CICLO 28 (PARSER): ${failures} FALLOS`);
 process.exit(failures === 0 ? 0 : 1);

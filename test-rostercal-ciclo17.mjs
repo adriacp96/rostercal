@@ -92,7 +92,7 @@ r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50 Report 06:45 Duty End 13:20
 check("Report y Duty End etiquetados tras el vuelo: 02:45Z->12:20Z", flights(r).length === 1 && flights(r)[0].startUtc.toISOString() === "2026-12-13T02:45:00.000Z" && flights(r)[0].endUtc.toISOString() === "2026-12-13T12:20:00.000Z", `${flights(r)[0]?.startUtc?.toISOString()} -> ${flights(r)[0]?.endUtc?.toISOString()}`);
 
 // 4) Código SDO; LDO y layover de 8 días, decisiones documentadas.
-check("La tabla tiene 111 códigos (SDO dentro)", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
+check("La tabla tiene 117 códigos (SDO dentro)", Object.keys(EVENT_CODES).length === 117, `códigos=${Object.keys(EVENT_CODES).length}`);
 r = parseRoster("13-Dec-26 SDO", O);
 check("SDO: día libre programado, día completo", r.events.length === 1 && r.events[0].isAllDay && r.events[0].category === "off", JSON.stringify(r.events.map((e) => e.summary)));
 r = parseRoster("13-Dec-26 LDO", O);
@@ -133,7 +133,7 @@ r = parseRoster("08-Mar-26 EK201 DXB 08:45 JFK 14:30", O);
 check("EK201 DXB-JFK 8 mar 2026 (EDT): llegada 18:30Z", flights(r).length === 1 && flights(r)[0].arrUTC.toISOString() === "2026-03-08T18:30:00.000Z", flights(r)[0]?.arrUTC?.toISOString());
 check("Tabla de aeropuertos: 238 destinos", Object.keys(AIRPORTS).length === 238, `n=${Object.keys(AIRPORTS).length}`);
 
-// 6) Regresión diciembre 2026 + ICS v3.27.
+// 6) Regresión diciembre 2026 + ICS v3.45.
 const txt = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
 r = parseRoster(txt, O);
 const byNum = {};
@@ -146,13 +146,13 @@ check("Dic 2026: EK188 19:40Z 1 ene->02:10Z 2 ene", byNum["EK188"]?.startUtc.toI
 check("Dic 2026: 4 sin interpretar (llegadas no verificadas, no se inventan)", r.unparsed.length === 4, `unparsed=${r.unparsed.length}`);
 check("Dic 2026: 0 cancelados en el roster de ejemplo", r.cancelled.length === 0, `cancelled=${r.cancelled.length}`);
 const ics = generateICS(r.events);
-check("ICS v3.27: 24 eventos, CRLF, PRODID v3.27", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.27//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
+check("ICS v3.45: 24 eventos, CRLF, PRODID v3.45", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.45//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
 {
   const maxBytes = Math.max(...ics.split("\r\n").map((l) => new TextEncoder().encode(l).length));
-  check("ICS v3.27: ninguna línea pasa de 75 octetos", maxBytes <= 75, `máx=${maxBytes}`);
+  check("ICS v3.45: ninguna línea pasa de 75 octetos", maxBytes <= 75, `máx=${maxBytes}`);
 }
 const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-check("ICS de ejemplo en disco: PRODID v3.27 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.27//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+check("ICS de ejemplo en disco: PRODID v3.45 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.45//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 17 PASAN" : `\n${failures} PRUEBAS DEL CICLO 17 FALLAN`);
 process.exit(failures === 0 ? 0 : 1);

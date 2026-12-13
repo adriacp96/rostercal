@@ -73,7 +73,7 @@ r = parseRoster("13-Dec-26\n06:45\n185 DXB 08:15 BCN 12:50", O);
 check("Fecha/report/vuelo en líneas: empieza 02:45Z", flights(r).length === 1 && flights(r)[0].startUtc.toISOString() === "2026-12-13T02:45:00.000Z", flights(r)[0]?.startUtc?.toISOString());
 
 // 3) SL: baja por enfermedad, sin romper SL21
-check("La tabla tiene 111 códigos (MED fuera, SL y SDO dentro)", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
+check("La tabla tiene 117 códigos (MED fuera, SL y SDO dentro)", Object.keys(EVENT_CODES).length === 117, `códigos=${Object.keys(EVENT_CODES).length}`);
 r = parseRoster("13-Dec-26 SL", O);
 check("SL solo: baja por enfermedad, no sin asignación", r.events.some((e) => e.category === "off") && r.unassignedDays.length === 0, JSON.stringify(r.events.map((e) => e.summary)));
 r = parseRoster("13-Dec-26 SL 08:00", O);
@@ -115,11 +115,11 @@ check("Ciudades con nombre: avisa, no importa", flights(r).length === 0 && r.unp
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50 (B77W)", O);
 check("Avión al final (B77W): llega 11:50Z", flights(r).length === 1 && flights(r)[0].endUtc.toISOString() === "2026-12-13T11:50:00.000Z", flights(r)[0]?.endUtc?.toISOString());
 
-// 6) Diciembre 2026 sigue intacto + .ics v3.27
+// 6) Diciembre 2026 sigue intacto + .ics v3.45
 r = parseRoster(readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8"), { defaultYear: 2026, defaultMonth: 11 });
 check("Diciembre 2026: 24 eventos", r.events.length === 24, `got ${r.events.length}`);
 const ics = generateICS(r.events);
-check("ICS generado: PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//"));
+check("ICS generado: PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//"));
 check("ICS generado: CRLF, máx. 75 octetos por línea", ics.endsWith("\r\n") && Math.max(...ics.split("\r\n").map((l) => new TextEncoder().encode(l).length)) <= 75);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 14 PASAN" : `\n${failures} PRUEBAS DEL CICLO 14 FALLAN`);

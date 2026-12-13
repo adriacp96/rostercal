@@ -11,8 +11,10 @@
 //  3) Faltaban FIH (Kinshasa, empieza el 3 feb 2027) y NBJ (Luanda,
 //     aeropuerto nuevo Dr. António Agostinho Neto) en la tabla.
 // Controles documentados (la sonda se equivocaba, no el parser):
-//  - "EK185 DXB 08:15 BCN 12:50 +1" se rechaza bien: con +1 la
-//    duración sería de 32 h, imposible; el +1 legítimo (JFK 03:00+1,
+//  - "EK185 DXB 08:15 BCN 12:50 +1" se rechazaba (ciclo 22: con +1 la
+//    duración sería de 32 h, imposible); desde el ciclo 46 se importa
+//    ignorando el marcador contradictorio (la lectura del mismo día da
+//    7,5 h, plausible), como el "(+1)". El +1 legítimo (JFK 03:00+1,
 //    14 h) sí se importa. "+2" a Sídney (36 h) también se rechaza.
 //  - PEN (Penang) y BJL (Banjul) NO son destinos actuales de
 //    Emirates (la lista de destinos solo trae KUL en Malasia; Banjul
@@ -96,9 +98,9 @@ check("BJL: sigue avisando como aeropuerto desconocido", r.events.length === 0 &
 r = parseRoster("13-Dec-26 EK999 DXB 22:00 JFK 03:00 +1", O);
 check("+1 legítimo JFK: 18:00Z->08:00Z del día siguiente", flights(r).length === 1 && iso(flights(r)[0].depUTC) === "2026-12-13T18:00:00.000Z" && iso(flights(r)[0].arrUTC) === "2026-12-14T08:00:00.000Z", `n=${flights(r).length}`);
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50 +1", O);
-check("+1 imposible BCN (32 h): se rechaza, no se inventa", flights(r).length === 0 && r.unparsed.length === 1, `n=${flights(r).length}`);
+check("+1 imposible BCN (32 h): se importa ignorando el marcador (ciclo 46: la lectura del mismo día da 7,5 h, plausible; el \"+1\" contradictorio ya no descarta el vuelo)", flights(r).length === 1 && r.unparsed.length === 0 && flights(r)[0].arrUTC.toISOString() === "2026-12-13T11:50:00.000Z", `n=${flights(r).length}`);
 
-// 7) Regresión diciembre 2026 + .ics v3.27 + tablas.
+// 7) Regresión diciembre 2026 + .ics v3.45 + tablas.
 {
   const txt = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rDec = parseRoster(txt, O);
@@ -106,16 +108,16 @@ check("+1 imposible BCN (32 h): se rechaza, no se inventa", flights(r).length ==
   check("Diciembre 2026: 4 tramos sin interpretar", rDec.unparsed.length === 4, `n=${rDec.unparsed.length}`);
   check("Diciembre 2026: EK185 04:15Z->11:50Z", flights(rDec).find((f) => f.flightNum === "EK185")?.depUTC.toISOString() === "2026-12-13T04:15:00.000Z");
   const ics = generateICS(rDec.events);
-  check("ICS v3.27: 24 eventos, CRLF, PRODID v3.27", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.27//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
-  check("ICS v3.27: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
-  check("ICS v3.27: el duty DUTY no contamina diciembre (sin DUTY en el .ics)", !ics.includes("Duty (servicio"));
+  check("ICS v3.45: 24 eventos, CRLF, PRODID v3.45", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.45//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
+  check("ICS v3.45: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.45: el duty DUTY no contamina diciembre (sin DUTY en el .ics)", !ics.includes("Duty (servicio"));
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.27 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.27//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.45 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.45//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 import { AIRPORTS } from "/home/hatch/workspace/rostercal-mejorado/airports.js";
 import { EVENT_CODES } from "/home/hatch/workspace/rostercal-mejorado/event_codes.js";
 check("Tabla de aeropuertos: 238 destinos", Object.keys(AIRPORTS).length === 238, `n=${Object.keys(AIRPORTS).length}`);
-check("La tabla tiene 111 códigos", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
+check("La tabla tiene 117 códigos", Object.keys(EVENT_CODES).length === 117, `códigos=${Object.keys(EVENT_CODES).length}`);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 22 PASAN" : `\n${failures} PRUEBAS DEL CICLO 22 FALLAN`);
 process.exit(failures === 0 ? 0 : 1);

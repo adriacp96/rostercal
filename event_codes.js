@@ -76,9 +76,10 @@ export const EVENT_CODES = {
 
   // --- Formación genérica (cazado en el ciclo 7: "TRG 08:00-16:00" y
   // "CRM 09:00-13:00" quedaban como no interpretados aunque trajeran
-  // horas; "SEP" no se añade: es también la abreviatura de septiembre
-  // y el parser lo saltaría como mes, así que sigue marcándose como no
-  // interpretado con las horas a la vista, que es lo seguro) ---
+  // horas; "SEP" se añadió en el ciclo 41 con una guarda en findCode:
+  // es también la abreviatura de septiembre, así que solo vale como
+  // código cuando detrás trae una hora y delante no viene un día
+  // pelado — "13 SEP 08:00" sigue siendo el 13 de septiembre) ---
   TRG: { title: "Formación", emoji: "📚", category: "training", isAllDay: false },
   TRAINING: { title: "Formación", emoji: "📚", category: "training", isAllDay: false },
   CRM: { title: "CRM — gestión de recursos de cabina", emoji: "📚", category: "training", isAllDay: false },
@@ -95,6 +96,12 @@ export const EVENT_CODES = {
   CHK: { title: "Chequeo", emoji: "📚", category: "training", isAllDay: false },
 
   // --- Formación SEP / simulador / refrescos (patrón, ver codeMetaFor) ---
+  // SEP es la formación de Safety and Emergency Procedures (ciclo 41:
+  // "16-Dec-26 SEP 08:00-12:00" se perdía como código no reconocido;
+  // la guarda de findCode evita que el mes de septiembre se lea como
+  // código). GS es la Ground School, deletreada o con el código.
+  SEP:  { title: "Formación SEP", emoji: "📚", category: "training", isAllDay: false },
+  GS:   { title: "Ground School (formación)", emoji: "📚", category: "training", isAllDay: false },
   SIM:   { title: "Simulador", emoji: "📚", category: "training", isAllDay: false },
   SIMUL: { title: "Simulador", emoji: "📚", category: "training", isAllDay: false },
   "3877A": { title: "A380 y B777 — cualificación cruzada (AM)", emoji: "📚", category: "training", isAllDay: false },
@@ -152,6 +159,19 @@ export const EVENT_CODES = {
   // generales. La guarda de findCode evita que "Duty End" de la
   // cabecera Print se lea como un duty.
   DUTY: { title: "Duty (servicio de tierra)", emoji: "🏢", category: "general", isAllDay: false },
+  // OFFICE (duty en oficina, como lo escribe el roster: "Office
+  // 09:00-17:00" quedaba como código no reconocido; "Office duty" ya
+  // salía por la DUTY de detrás, cazado en el ciclo 41).
+  OFFICE: { title: "Duty en oficina", emoji: "🏢", category: "general", isAllDay: false },
+  // SPLIT (duty partido: dos bloques con descanso entre medias,
+  // "Split duty 08:00-12:00 14:00-18:00"; el §2 del parser crea los
+  // dos eventos, cazado en el ciclo 41).
+  SPLIT: { title: "Duty partido", emoji: "🏢", category: "general", isAllDay: false },
+  // BRIEFING (el briefing previo al vuelo: con horas crea el evento;
+  // sin horas queda como no interpretado en vez de "sin asignación",
+  // que haría creer que el día está libre. En un día CON vuelo la
+  // línea se filtra en el §1c, cazado en el ciclo 41).
+  BRIEFING: { title: "Briefing", emoji: "📋", category: "general", isAllDay: false },
   IV:   { title: "Entrevista en oficina", emoji: "👔", category: "general", isAllDay: false },
   FAM:  { title: "Vuelo de familiarización", emoji: "🛫", category: "general", isAllDay: false },
   OBS:  { title: "Vuelo de observación", emoji: "🛫", category: "general", isAllDay: false },
@@ -168,6 +188,14 @@ export const EVENT_CODES = {
   LAYOVER: { title: "Layover", emoji: "🏨", category: "layover", isAllDay: true },
   REST: { title: "Descanso en estación", emoji: "🏨", category: "layover", isAllDay: true },
   TURN: { title: "Turnaround", emoji: "🔄", category: "turnaround", isAllDay: false },
+  // TURNAROUND a secas (ciclo 34): un día que solo dice "Turnaround"
+  // es un día de servicio, no un día en blanco: sin este código caía
+  // en "sin asignación" en silencio. Como LAYOVER, es un evento de
+  // día completo sin horas inventadas. En un día CON vuelo, la línea
+  // "Turnaround 45 min" es una nota de la operación y no se cuenta
+  // dos veces: la revisión de códigos de un día con vuelo la filtra
+  // (ver parseRoster §1c).
+  TURNAROUND: { title: "Turnaround", emoji: "🔄", category: "turnaround", isAllDay: true },
 
   // --- Deadhead: traslado como pasajero. Sin vuelo ni horas no se
   // inventa nada: queda como no interpretado con el motivo. Con horas,

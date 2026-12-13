@@ -154,10 +154,10 @@ check("DSS Dakar (código actual): sigue en la tabla, 05:00Z->15:30Z", flights(r
 }
 {
   const { EVENT_CODES } = await import("/home/hatch/workspace/rostercal-mejorado/event_codes.js");
-  check("La tabla tiene 111 códigos (sin cambios en el ciclo 21)", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
+  check("La tabla tiene 117 códigos (TURNAROUND dentro desde el ciclo 34)", Object.keys(EVENT_CODES).length === 117, `códigos=${Object.keys(EVENT_CODES).length}`);
 }
 
-// 9) Regresión diciembre 2026 + .ics v3.27.
+// 9) Regresión diciembre 2026 + .ics v3.45.
 {
   const roster = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rr = parseRoster(roster);
@@ -168,10 +168,10 @@ check("DSS Dakar (código actual): sigue en la tabla, 05:00Z->15:30Z", flights(r
   check("Diciembre 2026: EK215 04:45Z->22:14Z", byF.EK215 && iso(byF.EK215.depUTC) === "2026-11-30T04:45:00.000Z");
   check("Diciembre 2026: 15, 20 y 24 dic sin evento", !rr.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
   const ics = generateICS(rr.events);
-  check("ICS v3.27: 24 eventos, CRLF, PRODID v3.27", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.27//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
-  check("ICS v3.27: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.45: 24 eventos, CRLF, PRODID v3.45", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.45//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
+  check("ICS v3.45: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.27 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.27//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.45 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.45//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS PASAN" : `\n${failures} PRUEBAS FALLAN`);

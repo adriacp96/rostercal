@@ -112,7 +112,7 @@ check("Control RST: sigue sin interpretarse", r.events.length === 0 && r.unparse
 r = parseRoster("13-Dec-26 GND", O);
 check("Control GND: sigue sin interpretarse", r.events.length === 0 && r.unparsed.some((u) => u.reason.includes("GND")));
 
-// 6) Regresión diciembre 2026 + .ics v3.27 + tablas.
+// 6) Regresión diciembre 2026 + .ics v3.45 + tablas.
 {
   const txt = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rDec = parseRoster(txt, O);
@@ -120,15 +120,15 @@ check("Control GND: sigue sin interpretarse", r.events.length === 0 && r.unparse
   check("Diciembre 2026: 4 tramos sin interpretar", rDec.unparsed.length === 4, `n=${rDec.unparsed.length}`);
   check("Diciembre 2026: EK185 04:15Z->11:50Z", flights(rDec).find((f) => f.flightNum === "EK185")?.depUTC.toISOString() === "2026-12-13T04:15:00.000Z");
   const ics = generateICS(rDec.events);
-  check("ICS v3.27: 24 eventos, CRLF, PRODID v3.27", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.27//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
-  check("ICS v3.27: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.45: 24 eventos, CRLF, PRODID v3.45", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.45//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
+  check("ICS v3.45: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.27 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.27//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.45 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.45//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 import { AIRPORTS } from "/home/hatch/workspace/rostercal-mejorado/airports.js";
 import { EVENT_CODES } from "/home/hatch/workspace/rostercal-mejorado/event_codes.js";
 check("Tabla de aeropuertos: 238 destinos", Object.keys(AIRPORTS).length === 238, `n=${Object.keys(AIRPORTS).length}`);
-check("La tabla tiene 111 códigos (110 + RECURRENT)", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
+check("La tabla tiene 117 códigos (111 + TURNAROUND)", Object.keys(EVENT_CODES).length === 117, `códigos=${Object.keys(EVENT_CODES).length}`);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 23 PASAN" : `\n${failures} PRUEBAS DEL CICLO 23 FALLAN`);
 process.exit(failures === 0 ? 0 : 1);

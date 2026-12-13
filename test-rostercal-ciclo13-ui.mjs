@@ -9,7 +9,7 @@
 //     quita y se lee 15:30 como 24 h.
 //  3) El resumen y los avisos no se anunciaban a los lectores de
 //     pantalla: ahora llevan aria-live="polite".
-//  4) Versión v3.27 en pie, caché del service worker, PRODID del .ics,
+//  4) Versión v3.45 en pie, caché del service worker, PRODID del .ics,
 //     archivos del service worker y manifest.
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -111,17 +111,17 @@ check("index.html: la pista menciona 08:15 PM", html.includes("08:15 PM"));
 check("index.html: el resumen tiene aria-live", /<div id="summary"[^>]*aria-live="polite"/.test(html), html.match(/<div id="summary"[^>]*>/)?.[0]);
 check("index.html: los avisos tienen aria-live", /<div id="warnings"[^>]*aria-live="polite"/.test(html), html.match(/<div id="warnings"[^>]*>/)?.[0]);
 
-// 7) La interfaz v3.27: versión y archivos sin URLs externas
+// 7) La interfaz v3.45: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.27", html.includes("RosterCal v3.27"));
-check("sw.js versión de caché v3.27", sw.includes("rostercal-v3.27"));
+check("index.html pie v3.45", html.includes("RosterCal v3.45"));
+check("sw.js versión de caché v3.45", sw.includes("rostercal-v3.45"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//"));
+check("ICS de ejemplo: PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 8) Todos los archivos que cachea el service worker existen.
