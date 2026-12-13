@@ -1,0 +1,11 @@
+// RosterCal v3 — bookmarklet "Roster → Calendario"
+// Para usar DENTRO de la vista Print/email del portal, con la sesión ya iniciada.
+// Copia el texto del roster al portapapeles. Después abre RosterCal y pulsa
+// "Pegar roster y generar". No pide login, no sube nada a ningún servidor.
+//
+// Instalación en Safari (iPhone):
+//   1. Crea un marcador de cualquier página.
+//   2. Edítalo, borra su dirección y pega el código de abajo.
+//   3. Ponle el nombre "Roster → Calendario".
+// Uso: en la vista Print del roster, abre el marcador desde Marcadores.
+javascript:(async function(){try{await navigator.clipboard.writeText(document.body.innerText);alert('Roster copiado. Abre RosterCal y pulsa Pegar roster y generar.');}catch(e){alert('No se pudo copiar: selecciona el texto a mano.');}})();

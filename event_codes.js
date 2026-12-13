@@ -1,155 +1,212 @@
-export const BUILTIN_EVENT_CODES = {
-  "FLT":    { "title": "Emirates Flight", "emoji": "✈️", "category": "flight" },
-  "EK":     { "title": "Emirates Flight", "emoji": "✈️", "category": "flight" },
-  "LAY":    { "title": "Layover Rest", "emoji": "🏨", "category": "layover" },
-  "REST":   { "title": "Station Rest", "emoji": "🏨", "category": "layover" },
-  "TURN":   { "title": "Turnaround", "emoji": "🔄", "category": "turnaround" },
-  "REP":    { "title": "Flight Check-in / eGate Report", "emoji": "🕒", "category": "report" },
-  "3877A":  { "title": "A380 & B777 Cross Qualification (AM)", "emoji": "📚", "category": "training" },
-  "38HW":   { "title": "A380 High Density Workshop", "emoji": "📚", "category": "training" },
-  "38SRP":  { "title": "JCL Service Refresher A380 (PM)", "emoji": "📚", "category": "training" },
-  "ACV":    { "title": "Aircraft Visit", "emoji": "📚", "category": "training" },
-  "ACVA":   { "title": "A350 Aircraft Visit", "emoji": "📚", "category": "training" },
-  "AS-I":   { "title": "Aviation Security Initial", "emoji": "📚", "category": "training" },
-  "AYA1":   { "title": "Art of Service - Economy Class Day 1 (AM)", "emoji": "📚", "category": "training" },
-  "AYA2":   { "title": "Art of Service - Economy Class Day 2 (AM)", "emoji": "📚", "category": "training" },
-  "C511":   { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "C512":   { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "C513":   { "title": "SEP A350 Conversion (Day 1)", "emoji": "📚", "category": "training" },
-  "C514":   { "title": "SEP A350 Conversion (Day 2)", "emoji": "📚", "category": "training" },
-  "C515":   { "title": "SEP A350 Conversion (Day 3)", "emoji": "📚", "category": "training" },
-  "C521":   { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "C522":   { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "C523":   { "title": "SEP A350 Conversion (Day 1)", "emoji": "📚", "category": "training" },
-  "C524":   { "title": "SEP A350 Conversion (Day 2)", "emoji": "📚", "category": "training" },
-  "C525":   { "title": "SEP A350 Conversion (Day 3)", "emoji": "📚", "category": "training" },
-  "C531":   { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "C532":   { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "C533":   { "title": "SEP A350 Conversion (Day 1)", "emoji": "📚", "category": "training" },
-  "C534":   { "title": "SEP A350 Conversion (Day 2)", "emoji": "📚", "category": "training" },
-  "C535":   { "title": "SEP A350 Conversion (Day 3)", "emoji": "📚", "category": "training" },
-  "C542":   { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "C543":   { "title": "SEP A350 Conversion (Day 1)", "emoji": "📚", "category": "training" },
-  "C551":   { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "C552":   { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "C553":   { "title": "SEP A350 Conversion (Day 1)", "emoji": "📚", "category": "training" },
-  "C554":   { "title": "SEP A350 Conversion (Day 2)", "emoji": "📚", "category": "training" },
-  "C555":   { "title": "SEP A350 Conversion (Day 3)", "emoji": "📚", "category": "training" },
-  "C55A":   { "title": "SVC A350 Conversion (AM)", "emoji": "📚", "category": "training" },
-  "C55M":   { "title": "SVC A350 Conversion (Mid)", "emoji": "📚", "category": "training" },
-  "C882":   { "title": "A380 Simulator Refresher", "emoji": "📚", "category": "training" },
-  "CCI":    { "title": "Cabin Crew CRM Initial", "emoji": "📚", "category": "training" },
-  "CSRA":   { "title": "CSV Refresher (AM)", "emoji": "📚", "category": "training" },
-  "CSTA":   { "title": "Cabin Supervisor Trainee Program (AM)", "emoji": "📚", "category": "training" },
-  "CSTP":   { "title": "Cabin Supervisor Trainee Programme", "emoji": "📚", "category": "training" },
-  "DG-I":   { "title": "Dangerous Goods Initial", "emoji": "📚", "category": "training" },
-  "EL":     { "title": "Emergency Leave", "emoji": "🏖️", "category": "off", "isAllDay": true },
-  "ER00":   { "title": "Adhoc SEP CBA Resit", "emoji": "📚", "category": "training" },
-  "ER01":   { "title": "Adhoc SEP CBA Resit", "emoji": "📚", "category": "training" },
-  "ER02":   { "title": "Adhoc SEP CBA Resit", "emoji": "📚", "category": "training" },
-  "ER31":   { "title": "SEP Recurrent A380/B777 Fleet", "emoji": "📚", "category": "training" },
-  "ER311":  { "title": "SEP Recurrent A330/340/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER312":  { "title": "SEP Recurrent A330/340/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER32":   { "title": "SEP Recurrent A380/B777 Fleet", "emoji": "📚", "category": "training" },
-  "ER41":   { "title": "SEP C Recurrent", "emoji": "📚", "category": "training" },
-  "ER51":   { "title": "SEP C Recurrent", "emoji": "📚", "category": "training" },
-  "ER511":  { "title": "SEP Recurrent A350/A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER512":  { "title": "SEP Recurrent A350/A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER551":  { "title": "SEP / Aircraft Training (ER551)", "emoji": "📚", "category": "training" },
-  "ER552":  { "title": "SEP / Aircraft Training (ER552)", "emoji": "📚", "category": "training" },
-  "ER61":   { "title": "SEP C Recurrent (Day 2)", "emoji": "📚", "category": "training" },
-  "ER71":   { "title": "SEP C Recurrent", "emoji": "📚", "category": "training" },
-  "ER81":   { "title": "A380/B777 SEP Recurrent", "emoji": "📚", "category": "training" },
-  "ER811":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER812":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER82":   { "title": "A380/B777 SEP Recurrent", "emoji": "📚", "category": "training" },
-  "ER821":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER822":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER831":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER832":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER841":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER842":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER851":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER852":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER861":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER862":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER871":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER872":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER881":  { "title": "SEP Recurrent A380/B777 (Day 1)", "emoji": "📚", "category": "training" },
-  "ER882":  { "title": "SEP Recurrent A380/B777 (Day 2)", "emoji": "📚", "category": "training" },
-  "ER91":   { "title": "A380/B777 SEP Recurrent", "emoji": "📚", "category": "training" },
-  "ER911":  { "title": "SEP Recurrent A319 Fleet (Day 1)", "emoji": "📚", "category": "training" },
-  "ER912":  { "title": "SEP Recurrent A319 Fleet (Day 2)", "emoji": "📚", "category": "training" },
-  "ER913":  { "title": "SEP Recurrent A319 Fleet (Day 3)", "emoji": "📚", "category": "training" },
-  "ER92":   { "title": "A380/B777 SEP Recurrent", "emoji": "📚", "category": "training" },
-  "FA11":   { "title": "SEP Airwing Group 1 (Day 1)", "emoji": "📚", "category": "training" },
-  "FA12":   { "title": "SEP Airwing Group 1 (Day 2)", "emoji": "📚", "category": "training" },
-  "FCP1":   { "title": "First Class Plating (AM Session)", "emoji": "📚", "category": "training" },
-  "FCP1A":  { "title": "First Class Plating (AM Session 2)", "emoji": "📚", "category": "training" },
-  "FCP2A":  { "title": "First Class Plating (Mid Session 2)", "emoji": "📚", "category": "training" },
-  "FG":     { "title": "Airwing SEP", "emoji": "📚", "category": "training" },
-  "JP":     { "title": "Business Class Upgrade Course - PM", "emoji": "📚", "category": "training" },
-  "JP1":    { "title": "Business Class Upgrade Course - PM Day 1", "emoji": "📚", "category": "training" },
-  "MFP":    { "title": "My Flight Performance (CC)", "emoji": "📚", "category": "training" },
-  "PSR":    { "title": "Peer Support Refresher", "emoji": "📚", "category": "training" },
-  "RCY5A":  { "title": "Aircraft Refresher A350", "emoji": "📚", "category": "training" },
-  "RCY5B":  { "title": "Aircraft Refresher A350", "emoji": "📚", "category": "training" },
-  "RCY7":   { "title": "Aircraft Refresher B777", "emoji": "📚", "category": "training" },
-  "RCY71":  { "title": "Cabin Crew Aircraft Refresher B777", "emoji": "📚", "category": "training" },
-  "RCY73":  { "title": "Cabin Crew Aircraft Refresher B777", "emoji": "📚", "category": "training" },
-  "RCY74":  { "title": "Cabin Crew Aircraft Refresher B777", "emoji": "📚", "category": "training" },
-  "RCY8":   { "title": "Aircraft Refresher A380", "emoji": "📚", "category": "training" },
-  "RCY81":  { "title": "Cabin Crew Aircraft Refresher A380", "emoji": "📚", "category": "training" },
-  "RCY82":  { "title": "Cabin Crew Aircraft Refresher A380", "emoji": "📚", "category": "training" },
-  "RCY83":  { "title": "Cabin Crew Aircraft Refresher A380", "emoji": "📚", "category": "training" },
-  "RCY84":  { "title": "Cabin Crew Aircraft Refresher A380", "emoji": "📚", "category": "training" },
-  "RMTA":   { "title": "SEP Recurrent Remedial (GMT)", "emoji": "📚", "category": "training" },
-  "SIM":    { "title": "Simulator Duty", "emoji": "📚", "category": "training" },
-  "SIMUL":  { "title": "Simulator Duty", "emoji": "📚", "category": "training" },
-  "SRA4":   { "title": "JCL Service Refresher Main Fleet (AM)", "emoji": "📚", "category": "training" },
-  "SRCA":   { "title": "SEP Recall B777/A380", "emoji": "📚", "category": "training" },
-  "SRFF":   { "title": "Security Referral", "emoji": "📚", "category": "training" },
-  "SRM":    { "title": "Service Refresher (Mid Shift)", "emoji": "📚", "category": "training" },
-  "SRP2":   { "title": "JCL Service Refresher Main Fleet (PM)", "emoji": "📚", "category": "training" },
-  "SYAB":   { "title": "Ab-Initio Supy Crew", "emoji": "📚", "category": "training" },
-  "YSR":    { "title": "YC Service Refresher", "emoji": "📚", "category": "training" },
-  "RSV":    { "title": "Reserve Standby", "emoji": "⏳", "category": "standby" },
-  "S12":    { "title": "Standby Reserve (S12)", "emoji": "⏳", "category": "standby" },
-  "S17":    { "title": "Standby from 17:00 (CC)", "emoji": "⏳", "category": "standby" },
-  "S21":    { "title": "Standby from 21:00 (CC)", "emoji": "⏳", "category": "standby" },
-  "SAB700": { "title": "Airport Standby (07:00)", "emoji": "🛃", "category": "standby" },
-  "SD":     { "title": "Stand Down Reserve", "emoji": "🛋️", "category": "standby" },
-  "SL21":   { "title": "High Quality Standby (SL21)", "emoji": "⏳", "category": "standby" },
-  "SO08":   { "title": "Cross Qualification Standby (08:00)", "emoji": "⏳", "category": "standby" },
-  "SO21":   { "title": "Cross Qualification Standby (21:00)", "emoji": "⏳", "category": "standby" },
-  "SQA0030":{ "title": "Airport Standby (00:30)", "emoji": "🛃", "category": "standby" },
-  "SQA12":  { "title": "Airport Standby (12:00)", "emoji": "🛃", "category": "standby" },
-  "SQA2330":{ "title": "Airport Standby (23:30)", "emoji": "🛃", "category": "standby" },
-  "STBY":   { "title": "Standby Reserve", "emoji": "⏳", "category": "standby" },
-  "AL":     { "title": "Annual Leave", "emoji": "🏖️", "category": "off", "isAllDay": true },
-  "DO":     { "title": "Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "FI":     { "title": "Emergency Leave", "emoji": "🏖️", "category": "off", "isAllDay": true },
-  "FP":     { "title": "Folga Pedida (Requested Day Off)", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "LLV":    { "title": "Leave (LLV)", "emoji": "🏖️", "category": "off", "isAllDay": true },
-  "LV":     { "title": "Normal Annual Leave", "emoji": "🏖️", "category": "off", "isAllDay": true },
-  "NPA":    { "title": "No Planned Assignment", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "OFF":    { "title": "Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "PSB":    { "title": "Peer Support Basic Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "ROF":    { "title": "Requested Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "RW":     { "title": "Return to Work", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "RWS":    { "title": "Return to Work Supy", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "SK":     { "title": "Sick", "emoji": "🏥", "category": "off", "isAllDay": true },
-  "VA":     { "title": "Late / Overdue Vacation", "emoji": "🏖️", "category": "off", "isAllDay": true },
-  "XX":     { "title": "Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "XXC":    { "title": "Company Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "XXH":    { "title": "Day Off (XXH)", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "XXP":    { "title": "Day Off Planning", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "XXR":    { "title": "Day Off", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "XXV":    { "title": "Day Off (Visa Change)", "emoji": "🏠", "category": "off", "isAllDay": true },
-  "AVD":    { "title": "Available Duty Day", "emoji": "📌", "category": "general" },
-  "IV":     { "title": "Office Interview", "emoji": "👔", "category": "general" },
-  "O":      { "title": "Office Duty", "emoji": "🏢", "category": "general" },
-  "UIV":    { "title": "US Visa Interview", "emoji": "🛂", "category": "general" },
-  "UIV1":   { "title": "US Visa Interview (AM)", "emoji": "🛂", "category": "general" },
-  "YSA":    { "title": "Service Assessment", "emoji": "📋", "category": "general" }
+// RosterCal v3 — event_codes.js
+// Código -> qué es y cómo se convierte en evento.
+// category: flight | training | standby | off | layover | general | unassigned
+//   - "off": día libre / vacaciones. Evento de día completo.
+//   - "unassigned": NO es un día libre. No genera evento de libre.
+//     Se muestra en la vista previa como "sin asignación" para que la
+//     usuaria lo vea, pero nunca se importa como libre.
+//   - "general": duty con horas en el texto. Sin horas -> no se inventan:
+//     se marca como no interpretado.
+// isAllDay: true solo cuando el roster lo dice (00:01-00:00) o el código
+//   es por definición de día completo.
+export const EVENT_CODES = {
+  // --- Días libres y vacaciones (día completo) ---
+  XX:  { title: "Día libre", emoji: "🏠", category: "off", isAllDay: true },
+  XXC: { title: "Día libre (compañía)", emoji: "🏠", category: "off", isAllDay: true },
+  XXH: { title: "Día libre", emoji: "🏠", category: "off", isAllDay: true },
+  XXP: { title: "Día libre (planificación)", emoji: "🏠", category: "off", isAllDay: true },
+  XXR: { title: "Día libre", emoji: "🏠", category: "off", isAllDay: true },
+  XXV: { title: "Día libre (visado)", emoji: "🏠", category: "off", isAllDay: true },
+  DO:  { title: "Día libre", emoji: "🏠", category: "off", isAllDay: true },
+  OFF: { title: "Día libre", emoji: "🏠", category: "off", isAllDay: true },
+  ROF: { title: "Día libre solicitado", emoji: "🏠", category: "off", isAllDay: true },
+  FP:  { title: "Día libre solicitado", emoji: "🏠", category: "off", isAllDay: true },
+  RDO: { title: "Día libre de roster", emoji: "🏠", category: "off", isAllDay: true },
+  // SDO (Scheduled Day Off, día libre programado): código estándar de
+  // roster, como RDO/DO/GDO, que quedaba como no reconocido y el día no
+  // se importaba (cazado en el ciclo 17). No choca con ningún aeropuerto
+  // de la tabla.
+  SDO: { title: "Día libre programado", emoji: "🏠", category: "off", isAllDay: true },
+  GDO: { title: "Día libre garantizado", emoji: "🏠", category: "off", isAllDay: true },
+  LIBRE: { title: "Día libre", emoji: "🏠", category: "off", isAllDay: true },
+  VACACIONES: { title: "Vacaciones", emoji: "🏖️", category: "off", isAllDay: true },
+  PSB: { title: "Día libre (peer support)", emoji: "🏠", category: "off", isAllDay: true },
+  LV:  { title: "Vacaciones", emoji: "🏖️", category: "off", isAllDay: true },
+  LLV: { title: "Vacaciones", emoji: "🏖️", category: "off", isAllDay: true },
+  AL:  { title: "Vacaciones anuales", emoji: "🏖️", category: "off", isAllDay: true },
+  ANL: { title: "Vacaciones anuales", emoji: "🏖️", category: "off", isAllDay: true },
+  VAC: { title: "Vacaciones", emoji: "🏖️", category: "off", isAllDay: true },
+  VA:  { title: "Vacaciones", emoji: "🏖️", category: "off", isAllDay: true },
+  LEAVE: { title: "Vacaciones", emoji: "🏖️", category: "off", isAllDay: true },
+  EL:  { title: "Permiso de emergencia", emoji: "🏖️", category: "off", isAllDay: true },
+  FI:  { title: "Permiso de emergencia", emoji: "🏖️", category: "off", isAllDay: true },
+  SK:  { title: "Baja por enfermedad", emoji: "🏥", category: "off", isAllDay: true },
+  SIC: { title: "Baja por enfermedad", emoji: "🏥", category: "off", isAllDay: true },
+  SICK: { title: "Baja por enfermedad", emoji: "🏥", category: "off", isAllDay: true },
+  // SL solo es baja por enfermedad (cazado en el ciclo 14: quedaba como
+  // código no reconocido y el día no se importaba). No choca con SL21
+  // (standby, que es su propio código en la tabla) ni con el patrón
+  // ^SL\d de codeMetaFor, que exige un dígito detrás.
+  SL:  { title: "Baja por enfermedad", emoji: "🏥", category: "off", isAllDay: true },
+  ML:  { title: "Baja médica", emoji: "🏥", category: "off", isAllDay: true },
+  ANN: { title: "Vacaciones anuales", emoji: "🏖️", category: "off", isAllDay: true },
+  PL:  { title: "Permiso parental", emoji: "🏖️", category: "off", isAllDay: true },
+  COMP: { title: "Día compensatorio", emoji: "🏠", category: "off", isAllDay: true },
+  TOIL: { title: "Tiempo libre compensatorio (TOIL)", emoji: "🏠", category: "off", isAllDay: true },
+  PH:  { title: "Día festivo", emoji: "🏠", category: "off", isAllDay: true },
+  UL:  { title: "Permiso sin sueldo", emoji: "🏖️", category: "off", isAllDay: true },
+
+  // --- SIN ASIGNACIÓN: no es libre, no genera evento de libre ---
+  // (Antes NPA se trataba como día libre. Eso era peligroso: una
+  //  tripulante podía creer que libraba un día en el que en realidad
+  //  estaba disponible para que le asignaran un vuelo.)
+  NPA: { title: "Sin asignación", emoji: "⚪", category: "unassigned", isAllDay: false },
+  AVD: { title: "Día disponible", emoji: "📌", category: "unassigned", isAllDay: false },
+
+  // --- Vuelta al trabajo: tampoco es un día libre ---
+  RW:  { title: "Vuelta al trabajo", emoji: "📌", category: "general", isAllDay: false },
+  RWS: { title: "Vuelta al trabajo", emoji: "📌", category: "general", isAllDay: false },
+
+  // --- Formación: Art of Service (faltaban AJA1/AJA2 en v2) ---
+  AJA1: { title: "Art of Service — Business, día 1", emoji: "📚", category: "training", isAllDay: false },
+  AJA2: { title: "Art of Service — Business, día 2", emoji: "📚", category: "training", isAllDay: false },
+  AYA1: { title: "Art of Service — Economy, día 1", emoji: "📚", category: "training", isAllDay: false },
+  AYA2: { title: "Art of Service — Economy, día 2", emoji: "📚", category: "training", isAllDay: false },
+  AJ:   { title: "Art of Service — Business", emoji: "📚", category: "training", isAllDay: false },
+
+  // --- Formación genérica (cazado en el ciclo 7: "TRG 08:00-16:00" y
+  // "CRM 09:00-13:00" quedaban como no interpretados aunque trajeran
+  // horas; "SEP" no se añade: es también la abreviatura de septiembre
+  // y el parser lo saltaría como mes, así que sigue marcándose como no
+  // interpretado con las horas a la vista, que es lo seguro) ---
+  TRG: { title: "Formación", emoji: "📚", category: "training", isAllDay: false },
+  TRAINING: { title: "Formación", emoji: "📚", category: "training", isAllDay: false },
+  CRM: { title: "CRM — gestión de recursos de cabina", emoji: "📚", category: "training", isAllDay: false },
+  REFRESHER: { title: "Formación de refresco", emoji: "📚", category: "training", isAllDay: false },
+  CBT: { title: "Formación por ordenador (CBT)", emoji: "📚", category: "training", isAllDay: false },
+  ELRN: { title: "Formación en línea", emoji: "📚", category: "training", isAllDay: false },
+  LPC: { title: "Chequeo de competencia (LPC)", emoji: "📚", category: "training", isAllDay: false },
+  OPC: { title: "Chequeo de operador (OPC)", emoji: "📚", category: "training", isAllDay: false },
+  REC: { title: "Formación recurrente", emoji: "📚", category: "training", isAllDay: false },
+  // RECURRENT (la palabra completa, como la escribe a veces el roster:
+  // "RECURRENT 08:00-16:00" quedaba como código no reconocido aunque
+  // REC y TRAINING sí estaban en la tabla, cazado en el ciclo 23).
+  RECURRENT: { title: "Formación recurrente", emoji: "📚", category: "training", isAllDay: false },
+  CHK: { title: "Chequeo", emoji: "📚", category: "training", isAllDay: false },
+
+  // --- Formación SEP / simulador / refrescos (patrón, ver codeMetaFor) ---
+  SIM:   { title: "Simulador", emoji: "📚", category: "training", isAllDay: false },
+  SIMUL: { title: "Simulador", emoji: "📚", category: "training", isAllDay: false },
+  "3877A": { title: "A380 y B777 — cualificación cruzada (AM)", emoji: "📚", category: "training", isAllDay: false },
+  "38HW":  { title: "A380 High Density Workshop", emoji: "📚", category: "training", isAllDay: false },
+  "38SRP": { title: "JCL Service Refresher A380 (PM)", emoji: "📚", category: "training", isAllDay: false },
+  ACV:  { title: "Visita a aeronave", emoji: "📚", category: "training", isAllDay: false },
+  ACVA: { title: "Visita A350", emoji: "📚", category: "training", isAllDay: false },
+  "AS-I": { title: "Seguridad aérea — inicial", emoji: "📚", category: "training", isAllDay: false },
+  CCI:  { title: "CRM inicial cabina", emoji: "📚", category: "training", isAllDay: false },
+  CSRA: { title: "CSV Refresher (AM)", emoji: "📚", category: "training", isAllDay: false },
+  CSTA: { title: "Cabin Supervisor Trainee (AM)", emoji: "📚", category: "training", isAllDay: false },
+  CSTP: { title: "Cabin Supervisor Trainee", emoji: "📚", category: "training", isAllDay: false },
+  "DG-I": { title: "Mercancías peligrosas — inicial", emoji: "📚", category: "training", isAllDay: false },
+  FCP1:  { title: "First Class Plating (AM)", emoji: "📚", category: "training", isAllDay: false },
+  FCP1A: { title: "First Class Plating (AM 2)", emoji: "📚", category: "training", isAllDay: false },
+  FCP2A: { title: "First Class Plating (mediodía 2)", emoji: "📚", category: "training", isAllDay: false },
+  FG:    { title: "Airwing SEP", emoji: "📚", category: "training", isAllDay: false },
+  JP:    { title: "Business Class Upgrade — PM", emoji: "📚", category: "training", isAllDay: false },
+  JP1:   { title: "Business Class Upgrade — PM día 1", emoji: "📚", category: "training", isAllDay: false },
+  MFP:   { title: "My Flight Performance", emoji: "📚", category: "training", isAllDay: false },
+  PSR:   { title: "Peer Support Refresher", emoji: "📚", category: "training", isAllDay: false },
+  SRM:   { title: "Service Refresher (mediodía)", emoji: "📚", category: "training", isAllDay: false },
+  SRFF:  { title: "Security Referral", emoji: "📚", category: "training", isAllDay: false },
+  SYAB:  { title: "Ab-Initio Supy Crew", emoji: "📚", category: "training", isAllDay: false },
+  YSR:   { title: "YC Service Refresher", emoji: "📚", category: "training", isAllDay: false },
+
+  // --- Standby / reserva ---
+  RSV:    { title: "Reserva standby", emoji: "⏳", category: "standby", isAllDay: false },
+  // RESERVE (reserva, como lo escribe el roster en inglés: "Reserve
+  // 08:00-16:00" quedaba como no interpretado y el día no se importaba,
+  // cazado en el ciclo 20). Es el mismo duty que SBY/RSV/STBY.
+  RESERVE: { title: "Reserva standby", emoji: "⏳", category: "standby", isAllDay: false },
+  STBY:   { title: "Reserva standby", emoji: "⏳", category: "standby", isAllDay: false },
+  SBY:    { title: "Reserva standby", emoji: "⏳", category: "standby", isAllDay: false },
+  STANDBY: { title: "Reserva standby", emoji: "⏳", category: "standby", isAllDay: false },
+  S12:    { title: "Standby desde las 12:00", emoji: "⏳", category: "standby", isAllDay: false },
+  S17:    { title: "Standby desde las 17:00", emoji: "⏳", category: "standby", isAllDay: false },
+  S21:    { title: "Standby desde las 21:00", emoji: "⏳", category: "standby", isAllDay: false },
+  SD:     { title: "Stand Down (reserva)", emoji: "🛋️", category: "standby", isAllDay: false },
+  SL21:   { title: "Standby de alta calidad (SL21)", emoji: "⏳", category: "standby", isAllDay: false },
+  SO08:   { title: "Standby cualificación cruzada (08:00)", emoji: "⏳", category: "standby", isAllDay: false },
+  SO21:   { title: "Standby cualificación cruzada (21:00)", emoji: "⏳", category: "standby", isAllDay: false },
+  SAB700: { title: "Standby en aeropuerto (07:00)", emoji: "🛃", category: "standby", isAllDay: false },
+  SQA0030: { title: "Standby en aeropuerto (00:30)", emoji: "🛃", category: "standby", isAllDay: false },
+  SQA12:  { title: "Standby en aeropuerto (12:00)", emoji: "🛃", category: "standby", isAllDay: false },
+  SQA2330: { title: "Standby en aeropuerto (23:30)", emoji: "🛃", category: "standby", isAllDay: false },
+
+  // --- Otros duties ---
+  // DUTY solo es un duty de tierra genérico (cazado en el ciclo 22:
+  // "DUTY" solo o "DUTY 08:00" se tragaba como "sin asignación" en
+  // silencio — la palabra está en NON_CODE_WORDS por la cabecera
+  // "Duty End" — y "DUTY 08:00-16:00" quedaba como código no
+  // reconocido). Con horas -> evento con horas en Dubái; sin horas ->
+  // no se inventan, queda como no interpretado como el resto de duties
+  // generales. La guarda de findCode evita que "Duty End" de la
+  // cabecera Print se lea como un duty.
+  DUTY: { title: "Duty (servicio de tierra)", emoji: "🏢", category: "general", isAllDay: false },
+  IV:   { title: "Entrevista en oficina", emoji: "👔", category: "general", isAllDay: false },
+  FAM:  { title: "Vuelo de familiarización", emoji: "🛫", category: "general", isAllDay: false },
+  OBS:  { title: "Vuelo de observación", emoji: "🛫", category: "general", isAllDay: false },
+  // MED NO es un código: es el aeropuerto de Medina (Asia/Riyadh). Se
+  // añadió como "Cita médica" en el ciclo 12 y rompió el test del ciclo 9
+  // ("MED (Medina): se deja como sin asignación"). Un día con MED y horas
+  // se marca como "parece un vuelo" por la red de seguridad; nunca se
+  // inventa una cita médica.
+  O:    { title: "Duty en oficina", emoji: "🏢", category: "general", isAllDay: false },
+  UIV:  { title: "Entrevista visado EE. UU.", emoji: "🛂", category: "general", isAllDay: false },
+  UIV1: { title: "Entrevista visado EE. UU. (AM)", emoji: "🛂", category: "general", isAllDay: false },
+  YSA:  { title: "Evaluación de servicio", emoji: "📋", category: "general", isAllDay: false },
+  LAY:  { title: "Layover", emoji: "🏨", category: "layover", isAllDay: true },
+  LAYOVER: { title: "Layover", emoji: "🏨", category: "layover", isAllDay: true },
+  REST: { title: "Descanso en estación", emoji: "🏨", category: "layover", isAllDay: true },
+  TURN: { title: "Turnaround", emoji: "🔄", category: "turnaround", isAllDay: false },
+
+  // --- Deadhead: traslado como pasajero. Sin vuelo ni horas no se
+  // inventa nada: queda como no interpretado con el motivo. Con horas,
+  // es un duty con horas (en Dubái, como el resto de duties de tierra). ---
+  DH:  { title: "Deadhead (traslado como pasajero)", emoji: "🛫", category: "general", isAllDay: false },
+  DHD: { title: "Deadhead (traslado como pasajero)", emoji: "🛫", category: "general", isAllDay: false },
+};
+
+// Patrones para códigos de formación que cambian cada año (C511, ER311,
+// RCY71, 38xx, FAxx...). No se inventa la hora: si el texto trae horas,
+// se usan; si no, el evento queda como no interpretado.
+export function codeMetaFor(code) {
+  if (!code) return null;
+  const c = String(code).toUpperCase().trim();
+  if (EVENT_CODES[c]) return { ...EVENT_CODES[c], code: c };
+  if (/^AJA\d$/.test(c)) return { title: `Art of Service — Business, día ${c.slice(3)}`, emoji: "📚", category: "training", isAllDay: false, code: c };
+  if (/^AYA\d$/.test(c)) return { title: `Art of Service — Economy, día ${c.slice(3)}`, emoji: "📚", category: "training", isAllDay: false, code: c };
+  if (/^SQA\d{4}$/.test(c)) return { title: `Standby en aeropuerto (${c.slice(3, 5)}:${c.slice(5)})`, emoji: "🛃", category: "standby", isAllDay: false, code: c };
+  if (/^S\d{2}$/.test(c)) return { title: `Standby desde las ${c.slice(1)}:00`, emoji: "⏳", category: "standby", isAllDay: false, code: c };
+  if (/^(C5|C8|ER|FR|RCY|38|FA|FG|JP|SR|RMTA|ER5|ER8|ER9)\d/.test(c) || /^(C5|ER|RCY)\d/.test(c)) {
+    return { title: `Formación SEP / aeronave (${c})`, emoji: "📚", category: "training", isAllDay: false, code: c };
+  }
+  if (/^SL\d/.test(c)) return { title: `Standby de alta calidad (${c})`, emoji: "⏳", category: "standby", isAllDay: false, code: c };
+  if (/^SO\d/.test(c)) return { title: `Standby cualificación cruzada (${c})`, emoji: "⏳", category: "standby", isAllDay: false, code: c };
+  // Los prefijos de abajo llevaban ANTES el patrón abierto (/^(AL|LV)/,
+  // /^(SBY|...)/, /^XX/): cualquier palabra que empezara por AL se
+  // convertía en vacaciones — "ALOJAMIENTO" (la línea del hotel de la
+  // página Trip), "ALWAYS" o "LVIV" creaban un falso día libre en el
+  // calendario (cazado en el ciclo 15). Ahora exigen solo dígitos
+  // detrás (AL1, LV2, SBY12) o, en XX, un solo dígito (XX1):
+  // los códigos exactos (AL, LV, XX, SBY...) ya los cubre la tabla.
+  // El patrón de XX NO acepta letra detrás: "XXX" es el marcador de
+  // aeropuerto desconocido en aviación y se leía como día libre
+  // (cazado en el ciclo 23: una línea de vuelo a aeropuertos
+  // desconocidos, "STD 13 Dec 2026, 08:15 XXX YYY 12:50 EK185",
+  // creaba un "Día libre (XXX)"). Las variantes de XX con letra
+  // (XXC, XXH, XXP, XXR, XXV) están todas en la tabla.
+  if (/^(SBY|ASBY|ESBY|HSBY)(-\d+|\d+)?$/.test(c)) return { title: `Reserva standby (${c})`, emoji: "⏳", category: "standby", isAllDay: false, code: c };
+  if (/^(AL|LV)\d+$/.test(c)) return { title: `Vacaciones (${c})`, emoji: "🏖️", category: "off", isAllDay: true, code: c };
+  if (/^XX\d$/.test(c)) return { title: `Día libre (${c})`, emoji: "🏠", category: "off", isAllDay: true, code: c };
+  return null;
 }

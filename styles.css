@@ -1,675 +1,165 @@
-/*
- * Apple Design typography scale, optical sizing & system font stack
- */
+/* RosterCal v3 — styles.css. Local, sin CDN, sin dependencias externas.
+   Móvil primero: texto grande, botones de 48px, sin zoom al escribir (16px). */
 :root {
-  font: 100%/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-optical-sizing: auto;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  --bg: #070d1a;
+  --card: #0f1c33;
+  --card-border: #22365a;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --green: #059669;
+  --green-bg: #052e22;
+  --amber: #f59e0b;
+  --amber-bg: #2a1d05;
+  --red: #ef4444;
+  --red-bg: #2a0d0d;
+  --radius: 16px;
 }
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 1);
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-  background-color: #030712;
-  position: relative;
-  overflow-x: hidden;
-  touch-action: manipulation;
-}
-
-body::before, body::after {
-  content: '';
-  position: fixed;
-  width: 45vw;
-  height: 45vw;
-  filter: blur(130px);
-  z-index: -1;
-  opacity: 0.18;
-  animation: floatOrbs 20s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-
-body::before {
-  background: radial-gradient(circle, #3b82f6 0%, #1d4ed8 55%, transparent 80%);
-  top: -15%;
-  left: -10%;
-}
-
-body::after {
-  background: radial-gradient(circle, #0ea5e9 0%, #0369a1 55%, transparent 80%);
-  bottom: -15%;
-  right: -10%;
-  animation-delay: -10s;
-  animation-direction: alternate-reverse;
-}
-
-@keyframes floatOrbs {
-  0% { transform: translate(0px, 0px) scale(1); }
-  50% { transform: translate(60px, 90px) scale(1.15); }
-  100% { transform: translate(-40px, 50px) scale(0.9); }
-}
-
-/* Response: Kill Latency — tactile active state on pointer down */
-button, .btn, a, label {
-  transition: transform 100ms ease-out, background-color 200ms ease, opacity 200ms ease, border-color 200ms ease, box-shadow 200ms ease !important;
-}
-
-button:active:not(:disabled), .btn:active:not(:disabled), a:active {
-  transform: scale(0.97) !important;
-}
-
-/* Apple Materials & Translucency */
-.apple-glass {
-  background: rgba(15, 23, 42, 0.62) !important;
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4) !important;
-}
-
-/* Apple display typography tracking & tabular digits */
-h1, h2, h3, .text-xl, .text-2xl, .text-3xl, .text-4xl, .tracking-tight {
-  letter-spacing: -0.022em !important;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
-}
-
-tr {
-  transition: background-color 0.15s ease-in-out;
-}
-
-tr:hover {
-  background-color: rgba(30, 41, 59, 0.6);
-}
-
-/* Spring-like bezier curve for reversible transitions */
-@keyframes dominoCascade {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-fade-in {
-  opacity: 0;
-  animation: dominoCascade 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes emeraldGradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animated-emerald-badge {
-  background: linear-gradient(-45deg, #022c22, #064e3b, #134e4a, #065f46, #022c22);
-  background-size: 300% 300%;
-  animation: emeraldGradientShift 6s ease infinite;
-}
-
-@keyframes blueGradientShift {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.animated-blue-text {
-  background: linear-gradient(-45deg, #38bdf8, #60a5fa, #3b82f6, #0284c7, #06b6d4);
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: blueGradientShift 6s ease infinite;
-}
-
-.calendar-day-cell {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(51, 65, 85, 0.4);
-  border-radius: 6px;
-  padding: 2px 3px;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.calendar-day-cell:hover {
-  border-color: rgba(96, 165, 250, 0.5);
-  background: rgba(30, 41, 59, 0.6);
-}
-
-.calendar-day-empty {
-  background: rgba(15, 23, 42, 0.15);
-  border: 1px dashed rgba(51, 65, 85, 0.2);
-  border-radius: 6px;
-  opacity: 0.3;
-}
-
-/* =========================================================
-   MAGIC MODE: Universal Responsive Aviation Overlay
-   Supports: iPhone / Pro, Foldable (Closed & Open), iPad,
-             MacBook & Desktop — Portrait and Landscape
-   ========================================================= */
-
-html.magic-transparent,
-body.magic-transparent {
-  background-color: transparent !important;
-  background: transparent !important;
-}
-
-body.magic-transparent::before,
-body.magic-transparent::after {
-  display: none !important;
-}
-
-body.magic-transparent header,
-body.magic-transparent footer {
-  display: none !important;
-}
-
-/* Dynamic viewport + safe-area insets (notch, Dynamic Island, home indicator, floating Close button) */
-.magic-overlay-viewport {
-  height: 100vh;
-  height: 100dvh;
-  padding:
-    max(66px, calc(env(safe-area-inset-top) + 54px))
-    max(14px, env(safe-area-inset-right))
-    max(18px, calc(env(safe-area-inset-bottom) + 12px))
-    max(14px, env(safe-area-inset-left));
-}
-
-/* Concentric Apple Frosted Sheet with Container Queries */
-.magic-sheet {
-  width: 100%;
-  max-width: min(680px, 100%);
-  container-type: inline-size;
-  border-radius: clamp(24px, 4vw, 32px);
-  padding: clamp(14px, 2.8vw, 28px);
-  background: linear-gradient(165deg, rgba(15, 23, 42, 0.85) 0%, rgba(7, 12, 24, 0.91) 100%);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 28px 70px -16px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(0, 0, 0, 0.35);
-  opacity: 0;
-  transform: translateY(18px) scale(0.965);
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-}
-
-#magic-mode-view.magic-ready .magic-sheet {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* Staggered Spring Reveal */
-.magic-stagger {
-  opacity: 0;
-  transform: translateY(10px) scale(0.985);
-  transition:
-    opacity 380ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms),
-    transform 460ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms);
-}
-
-#magic-mode-view.magic-ready .magic-stagger {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-/* Default Vertical Flow (Portrait phones, Foldables open/closed portrait, iPad portrait, tall MacBook) */
-.magic-body-grid {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(12px, 2.2dvh, 20px);
-}
-
-.magic-col-hero,
-.magic-col-data {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(12px, 2dvh, 18px);
-  min-width: 0;
-}
-
-/* Recessed Flight-Deck Instrument Panel */
-.aviation-instrument {
-  border-radius: clamp(16px, 2.6vw, 20px);
-  padding: clamp(10px, 2vw, 16px);
-  background: linear-gradient(180deg, rgba(3, 8, 20, 0.78) 0%, rgba(10, 20, 42, 0.62) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    inset 0 -16px 32px rgba(2, 132, 199, 0.08);
-}
-
-.magic-flight-svg {
-  height: clamp(68px, 12.5dvh, 108px);
-}
-
-.aviation-horizon-glow {
-  position: absolute;
-  left: 50%;
-  bottom: -24px;
-  width: 82%;
-  height: 76px;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.22) 0%, rgba(14, 165, 233, 0.06) 55%, transparent 75%);
-  pointer-events: none;
-}
-
-.aviation-radar-beam {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.09) 50%, transparent 100%);
-  width: 45%;
-  transform: translateX(-120%);
-  animation: cockpitScan 5.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  pointer-events: none;
-}
-
-@keyframes cockpitScan {
-  0% { transform: translateX(-120%); opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { transform: translateX(260%); opacity: 0; }
-}
-
-.aviation-beacon {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #34d399;
-  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65);
-  animation: beaconPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes beaconPulse {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.65); }
-  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
-}
-
-.flight-contrail {
-  stroke-dasharray: 28 100;
-  stroke-dashoffset: 28;
-  animation: contrailGlide 5.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-}
-
-@keyframes contrailGlide {
-  0% { stroke-dashoffset: 28; opacity: 0; }
-  10% { opacity: 0.95; }
-  88% { opacity: 0.95; }
-  100% { stroke-dashoffset: -100; opacity: 0; }
-}
-
-.radar-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: waypointRipple 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.radar-ring-delayed {
-  animation-delay: 1.6s;
-}
-
-@keyframes waypointRipple {
-  0% { transform: scale(0.55); opacity: 0.85; }
-  100% { transform: scale(1.95); opacity: 0; }
-}
-
-.nav-strobe {
-  animation: strobeBlink 1.8s ease-in-out infinite;
-}
-
-@keyframes strobeBlink {
-  0%, 75%, 100% { opacity: 0.35; }
-  82%, 90% { opacity: 1; }
-}
-
-/* Title & Subtitle */
-.magic-title-block {
-  text-align: center;
-}
-
-.magic-heading {
-  font-size: clamp(1.3rem, 3.6vw, 1.75rem);
-  line-height: 1.1;
-}
-
-.magic-subtitle {
-  font-size: clamp(0.75rem, 1.9vw, 0.84rem);
-  line-height: 1.4;
-}
-
-/* Adaptive Bento Metrics Grid (Container-Query Driven) */
-.magic-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.6vw, 12px);
-}
-
-@container (min-width: 470px) {
-  .magic-stats-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.magic-stat-card {
-  border-radius: clamp(14px, 2.4vw, 18px);
-  padding: clamp(10px, 1.8vw, 14px) clamp(11px, 2vw, 15px);
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  min-width: 0;
-  transition: background-color 200ms ease, border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.magic-stat-label {
-  font-size: clamp(0.62rem, 1.5vw, 0.69rem);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #94a3b8;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.magic-stat-emoji {
-  font-size: clamp(0.85rem, 2vw, 1rem);
-  line-height: 1;
-  flex-shrink: 0;
-}
-
-.magic-stat-value {
-  font-size: clamp(1.35rem, 3.8vw, 1.8rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-}
-
-@media (hover: hover) {
-  .magic-stat-card:hover {
-    background: rgba(255, 255, 255, 0.075);
-    border-color: rgba(255, 255, 255, 0.16);
-    transform: translateY(-1px);
-  }
-}
-
-/* Actions Area */
-.magic-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.magic-primary-btn {
-  min-height: clamp(46px, 6.5dvh, 54px);
-  border-radius: clamp(14px, 2vw, 16px);
-  padding: 10px 20px;
-  font-size: clamp(0.85rem, 2vw, 0.95rem);
-  background: linear-gradient(180deg, #0a84ff 0%, #0066dc 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 12px 30px -8px rgba(10, 132, 255, 0.55);
-}
-
-.magic-primary-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #2191ff 0%, #0a74ed 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.34),
-    0 16px 36px -8px rgba(10, 132, 255, 0.68);
-}
-
-.magic-primary-btn.is-exported {
-  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 12px 30px -8px rgba(16, 185, 129, 0.55);
-}
-
-.magic-secondary-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-
-.magic-review-btn {
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 0.78rem;
-}
-
-.magic-privacy-tag {
-  font-size: 0.7rem;
-}
-
-/* =========================================================
-   BREAKPOINT 1: Narrow Cover Screens (Foldable Closed / Small iPhone <= 375px)
-   ========================================================= */
-@media (max-width: 375px) {
-  .magic-overlay-viewport {
-    padding:
-      max(62px, calc(env(safe-area-inset-top) + 52px))
-      max(10px, env(safe-area-inset-right))
-      max(14px, calc(env(safe-area-inset-bottom) + 10px))
-      max(10px, env(safe-area-inset-left));
-  }
-  .magic-route-pill {
-    max-width: 130px;
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-  .magic-secondary-bar {
-    justify-content: center;
-  }
-  .magic-privacy-tag {
-    display: none;
-  }
-}
-
-/* =========================================================
-   BREAKPOINT 2: Foldable Open (Square Inner Display) & iPad Portrait
-   ========================================================= */
-@media (min-width: 640px) and (min-height: 681px) {
-  .magic-sheet {
-    max-width: min(720px, 100%);
-  }
-}
-
-/* =========================================================
-   BREAKPOINT 3: Landscape Split Cockpit Mode
-   (iPhone/Pro Landscape, Foldable Landscape, Split-View iPad, short MacBook windows)
-   ========================================================= */
-@media (orientation: landscape) and (max-height: 680px) and (min-width: 560px) {
-  .magic-overlay-viewport {
-    /* Shift close-button clearance from top to right so short landscape screens use full vertical height */
-    padding:
-      max(14px, env(safe-area-inset-top))
-      max(68px, calc(env(safe-area-inset-right) + 56px))
-      max(14px, env(safe-area-inset-bottom))
-      max(20px, env(safe-area-inset-left));
-  }
-
-  .magic-sheet {
-    max-width: min(940px, 100%);
-    padding: clamp(14px, 2.8dvh, 22px) clamp(16px, 2.5vw, 26px);
-    border-radius: 24px;
-  }
-
-  .magic-body-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-    gap: clamp(14px, 2.4vw, 24px);
-    align-items: stretch;
-  }
-
-  .magic-col-hero {
-    justify-content: space-between;
-    gap: clamp(8px, 1.8dvh, 14px);
-  }
-
-  .magic-col-data {
-    justify-content: space-between;
-    gap: clamp(10px, 2dvh, 16px);
-  }
-
-  .magic-flight-svg {
-    height: clamp(54px, 18dvh, 96px);
-  }
-
-  .magic-title-block {
-    text-align: left;
-  }
-
-  .magic-heading {
-    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
-  }
-
-  .magic-stats-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(7px, 1.2vw, 10px);
-  }
-
-  .magic-stat-card {
-    padding: clamp(8px, 1.5dvh, 12px) clamp(9px, 1.4vw, 13px);
-    border-radius: 14px;
-  }
-
-  .magic-stat-value {
-    font-size: clamp(1.15rem, 2.4vw, 1.55rem);
-  }
-
-  .magic-primary-btn {
-    min-height: 44px;
-    padding: 8px 16px;
-    font-size: 0.85rem;
-  }
-
-  .magic-secondary-bar {
-    flex-wrap: nowrap;
-  }
-}
-
-/* Ultra-short Landscape (e.g., iPhone / iPhone Pro Landscape with Safari toolbars <= 430px height) */
-@media (orientation: landscape) and (max-height: 430px) and (min-width: 560px) {
-  .magic-overlay-viewport {
-    padding-top: max(10px, env(safe-area-inset-top));
-    padding-bottom: max(10px, env(safe-area-inset-bottom));
-  }
-  .magic-sheet {
-    padding: 12px 16px;
-    border-radius: 20px;
-  }
-  .aviation-instrument {
-    padding: 8px 10px;
-    border-radius: 14px;
-  }
-  .magic-flight-svg {
-    height: 52px;
-  }
-  .magic-subtitle {
-    display: none;
-  }
-  .magic-review-btn {
-    min-height: 36px;
-  }
-}
-
-/* Keep review header clear of floating bookmarklet close button */
-body.magic-review-embedded header > div {
-  padding-right: 68px !important;
-}
-
-/* Accessibility: Reduced Motion */
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: rgba(7, 13, 26, .92);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--card-border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { font-size: 28px; }
+.brand h1 { font-size: 22px; margin: 0; letter-spacing: -.02em; }
+.brand p { margin: 0; font-size: 13px; color: var(--muted); }
+.privacy-badge {
+  font-size: 12px; font-weight: 600; color: #6ee7b7;
+  border: 1px solid #065f46; background: var(--green-bg);
+  padding: 6px 10px; border-radius: 999px; white-space: nowrap;
+}
+main { max-width: 860px; margin: 0 auto; padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
+.lede { font-size: 17px; color: #cbd5e1; margin: 4px 0 16px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.card h2 { font-size: 19px; margin: 0 0 10px; letter-spacing: -.01em; }
+.card h3 { font-size: 16px; margin: 18px 0 8px; }
+.hint { font-size: 14px; color: var(--muted); }
+.muted { color: var(--muted); font-size: 13px; }
+.hero { border: 2px solid var(--accent); }
+.btn {
+  font-family: inherit; font-size: 16px; font-weight: 600;
+  min-height: 48px; padding: 12px 18px; border-radius: 12px;
+  border: 1px solid transparent; cursor: pointer; width: 100%;
+}
+.btn:active { transform: scale(.98); }
+.btn:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.primary:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+.btn.big { font-size: 18px; min-height: 56px; }
+.btn.secondary { background: #16294a; color: var(--text); border-color: var(--card-border); margin-top: 10px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row .btn { flex: 1; min-width: 140px; }
+.field-label { display: block; font-weight: 600; margin: 12px 0 6px; }
+textarea {
+  width: 100%; min-height: 170px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 16px; /* 16px evita el zoom automático de iOS al escribir */
+  line-height: 1.5;
+  color: var(--text); background: #0a1428;
+  border: 1px solid var(--card-border); border-radius: 12px;
+  padding: 12px; resize: vertical;
+}
+#icsOut { min-height: 130px; font-size: 13px; }
+.check { display: flex; gap: 10px; align-items: center; font-size: 16px; margin: 14px 0; cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--accent); }
+/* Casillas "Incluir" de la vista previa: con el tamaño por defecto
+   (~13 px) eran casi imposibles de tocar en el iPhone con un mes
+   entero de filas (cazado en el ciclo 14). 24 px, como el resto de
+   casillas de la app. */
+#preview input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--accent); cursor: pointer; }
+input[type="month"] {
+  width: 100%; font-family: inherit; font-size: 16px;
+  color: var(--text); background: #0a1428;
+  border: 1px solid var(--card-border); border-radius: 12px;
+  padding: 12px; min-height: 48px;
+}
+.steps { padding-left: 20px; }
+.steps li { margin-bottom: 8px; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1e3a5f; vertical-align: top; }
+th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.summary { background: #0a1428; border: 1px solid var(--card-border); border-radius: 12px; padding: 12px; font-size: 15px; }
+.alert { border-radius: 12px; padding: 12px; margin-top: 12px; font-size: 14px; }
+.alert.err { background: var(--red-bg); border: 1px solid #7f1d1d; }
+.alert.info { background: #0e2238; border: 1px solid #1d4ed8; }
+.alert.warn { background: var(--amber-bg); border: 1px solid #92400e; }
+.alert.ok { background: var(--green-bg); border: 1px solid #065f46; }
+.alert ul { margin: 8px 0 0; padding-left: 18px; }
+.alert li { margin-bottom: 8px; }
+.alert code { font-size: 12px; word-break: break-word; }
+footer { text-align: center; color: var(--muted); font-size: 13px; padding: 8px 16px 24px; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 80px); opacity: 0;
+  background: #111827; color: #fff; border: 1px solid #334155;
+  padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 600;
+  max-width: calc(100vw - 32px); text-align: center;
+  transition: transform .25s ease, opacity .25s ease; z-index: 50; pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+.toast.err { background: #450a0a; border-color: #991b1b; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in,
-  .magic-sheet,
-  .magic-stagger {
-    animation: none !important;
-    transition: opacity 200ms ease !important;
-    transform: none !important;
-  }
-  #magic-mode-view.magic-ready .magic-sheet,
-  #magic-mode-view.magic-ready .magic-stagger {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  body::before,
-  body::after,
-  .aviation-radar-beam,
-  .aviation-beacon,
-  .flight-contrail,
-  .radar-ring,
-  .nav-strobe {
-    animation: none !important;
-  }
-  .aviation-radar-beam {
-    display: none !important;
-  }
-  .flight-contrail {
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-    opacity: 0.7;
-  }
-  .flight-aircraft {
-    display: none;
-  }
-  button:active, .btn:active, a:active {
-    transform: none !important;
-  }
+  * { transition: none !important; animation: none !important; }
 }
-
-/* Accessibility: Reduced Transparency */
-@media (prefers-reduced-transparency: reduce) {
-  .apple-glass,
-  .magic-sheet,
-  header,
-  .backdrop-blur-md,
-  .backdrop-blur-sm,
-  .backdrop-blur-xl,
-  .backdrop-blur-2xl {
-    background: #0b1120 !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+/* Modo claro: el sistema del iPhone manda. Las variables se redefinen y
+   los fondos que estaban escritos a mano en oscuro se sobreescriben aquí,
+   para que nada quede con texto oscuro sobre fondo oscuro (o al revés). */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #eef2f8;
+    --card: #ffffff;
+    --card-border: #d7e0ee;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #1d4ed8;
+    --accent-hover: #2563eb;
+    --green: #047857;
+    --green-bg: #d1fae5;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
   }
-  .magic-stat-card {
-    background: #131c31 !important;
-    border-color: #26334d !important;
-  }
+  .topbar { background: rgba(238, 242, 248, .92); }
+  .lede { color: #334155; }
+  textarea { background: #f8fafc; }
+  input[type="month"] { background: #f8fafc; }
+  .btn.secondary { background: #e8eef7; }
+  th, td { border-bottom-color: #d7e0ee; }
+  .summary { background: #f8fafc; }
+  .alert.info { background: #dbeafe; border-color: #93c5fd; }
+  .alert.warn { background: #fef3c7; border-color: #f59e0b; }
+  .toast { background: #0f172a; border-color: #334155; }
+  .btn.primary:disabled { background: #cbd5e1; color: #64748b; }
+  .privacy-badge { color: #047857; border-color: #6ee7b7; background: var(--green-bg); }
+}
+@media (min-width: 700px) {
+  .btn { width: auto; }
+  .btn.big, .btn.primary { width: 100%; }
 }
