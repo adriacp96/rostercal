@@ -96,7 +96,7 @@ check("E4 DH con horas: duty de traslado con horas", ev(a).length === 1 && ev(a)
 a = parseRoster("16-Dec-26 DH");
 check("E5 DH sin horas ni vuelo: no interpretado, nunca 'sin asignación' ni libre", a.unparsed.length === 1 && a.unassignedDays.length === 0, JSON.stringify(a.unparsed));
 a = parseRoster("16-Dec-26 SEP 08:00-12:00");
-check("E6 SEP genérico: sigue como no interpretado (es también septiembre) con las horas a la vista", a.unparsed.length === 1 && a.unparsed[0].reason.includes("08:00"), JSON.stringify(a.unparsed));
+check("E6 SEP con horas: formación 04:00Z→08:00Z (ciclo 41: la guarda de findCode distingue el código del mes)", ev(a).length === 1 && ev(a)[0].category === "training" && iso(ev(a)[0].startUtc) === "2026-12-16T04:00:00.000Z" && iso(ev(a)[0].endUtc) === "2026-12-16T08:00:00.000Z", ev(a).map((e) => e.summary).join("|"));
 
 // --- 6) Report sin etiqueta detrás del vuelo ---
 a = parseRoster("13-Dec-26 185 DXB 08:15 BCN 12:50 06:45");
@@ -116,7 +116,7 @@ const dec = parseRoster(readFileSync("/home/hatch/workspace/rostercal-mejorado/t
 check("H1 Diciembre: EK185 sigue 02:45Z→12:20Z", iso(flights(dec)["EK185"]?.startUtc) === "2026-12-13T02:45:00.000Z" && iso(flights(dec)["EK185"]?.endUtc) === "2026-12-13T12:20:00.000Z", `${iso(flights(dec)["EK185"]?.startUtc)}→${iso(flights(dec)["EK185"]?.endUtc)}`);
 check("H2 Diciembre: 24 eventos en el .ics", (generateICS(dec.events).match(/BEGIN:VEVENT/g) || []).length === 24);
 const ics = generateICS(dec.events);
-check("H3 .ics v3.26: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
+check("H3 .ics v3.45: PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//"));
 check("H3 .ics: CRLF, máx. 75 octetos por línea", ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics) && Math.max(...ics.split("\r\n").map((l) => new TextEncoder().encode(l).length)) <= 75);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 7 PASAN" : `\n${failures} PRUEBAS DEL CICLO 7 FALLAN`);

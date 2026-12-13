@@ -93,7 +93,7 @@ check("Marcador: la copia del portapapeles se espera (async/await)", /async func
 const ui = readFileSync("/home/hatch/workspace/rostercal-mejorado/ui.js", "utf8");
 check("ui.js usa el mismo marcador que bookmarklet.js", ui.includes(bm.trim().split("\n").pop()));
 const sw = readFileSync("/home/hatch/workspace/rostercal-mejorado/sw.js", "utf8");
-check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
+check("sw.js versión de caché v3.45", sw.includes("rostercal-v3.45"));
 check("sw.js solo devuelve index.html en navegaciones, no para un icono", sw.includes('mode === "navigate"'));
 check("sw.js sigue cacheando los iconos PNG", sw.includes('"./icon-180.png"') && sw.includes('"./icon-192.png"') && sw.includes('"./icon-512.png"'));
 const gi = readFileSync("/home/hatch/workspace/rostercal-mejorado/.gitignore", "utf8");

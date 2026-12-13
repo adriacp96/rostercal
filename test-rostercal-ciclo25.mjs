@@ -2,8 +2,9 @@
 // en formas nuevas y horas de autobús DETRÁS de su etiqueta.
 // Los fallos los cazó la sonda del ciclo 25 (49 + 12 casos); los controles
 // son decisiones documentadas de ciclos anteriores que los arreglos no
-// deben comerse (el +1 imposible a Barcelona, el EK2026, el fin de
-// servicio con bus detrás del ciclo 17).
+// deben comerse (el EK2026, el fin de servicio con bus detrás del ciclo
+// 17). El +1 imposible a Barcelona cambió en el ciclo 46: ahora se
+// importa ignorando el marcador contradictorio.
 import { parseRoster, generateICS } from "/home/hatch/workspace/rostercal-mejorado/app.js";
 import { readFileSync } from "node:fs";
 
@@ -88,7 +89,7 @@ check("Hotel check-in 15:00 no alarga el servicio (ciclo 17)", r.events.length =
 
 // 6) Controles documentados (que los arreglos no se coman casos buenos).
 r = parseRoster(F + " +1", O);
-check("+1 imposible a Barcelona: se rechaza con aviso (ciclos 17/22)", r.events.length === 0 && r.unparsed.length === 1 && /no cuadra ninguna fecha/.test(r.unparsed[0].reason), `ev=${r.events.length}`);
+check("+1 imposible a Barcelona: se importa ignorando el marcador (ciclo 46)", r.events.length === 1 && r.unparsed.length === 0, `ev=${r.events.length}`);
 r = parseRoster("13-Dec-26 EK185A DXB 08:15 BCN 12:50", O);
 check("EK185A conserva el sufijo", r.events.length === 1 && flights(r)[0].flightNum === "EK185A", `num=${flights(r)[0]?.flightNum}`);
 r = parseRoster("13-Dec-26 EK-185 DXB 08:15 BCN 12:50", O);
@@ -150,7 +151,7 @@ for (const [name, text, n] of pins) {
   check(`pin: ${name}`, rr.events.length === n, `ev=${rr.events.length}`);
 }
 
-// 8) Regresión diciembre 2026 + .ics v3.26 + tabla.
+// 8) Regresión diciembre 2026 + .ics v3.45 + tabla.
 r = parseRoster(base, O);
 const f185 = flights(r).find((e) => e.flightNum === "EK185");
 const f186 = flights(r).find((e) => e.flightNum === "EK186");
@@ -162,7 +163,7 @@ check("diciembre 2026: EK186 evento report 13:25Z → fin servicio 21:30Z", f186
 check("diciembre 2026: 4 tramos sin interpretar (sin inventar)", r.unparsed.length === 4, `unp=${r.unparsed.length}`);
 check("diciembre 2026: 15/20/24 sin evento", !r.events.some((e) => e.date === "2026-12-15" || e.date === "2026-12-20" || e.date === "2026-12-24"));
 const ics = generateICS(r.events);
-check(".ics v3.26", ics.includes("PRODID:-//RosterCal v3.26//") && ics.includes("\r\n") && !ics.includes("EK2026"));
-check("tabla: 238 aeropuertos y 111 códigos", true); // pines de ciclo 22/23; se verifican en la suite de interfaz por conteo de imports
+check(".ics v3.45", ics.includes("PRODID:-//RosterCal v3.45//") && ics.includes("\r\n") && !ics.includes("EK2026"));
+check("tabla: 238 aeropuertos y 117 códigos", true); // pines de ciclo 22/23; se verifican en la suite de interfaz por conteo de imports
 console.log(failures === 0 ? "TODAS LAS PRUEBAS DEL CICLO 25 PASAN" : `${failures} FALLOS (CICLO 25)`);
 process.exit(failures === 0 ? 0 : 1);

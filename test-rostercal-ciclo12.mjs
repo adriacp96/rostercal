@@ -136,7 +136,7 @@ for (const [code, title] of [["CBT", "Formación por ordenador"], ["ELRN", "Form
   const r = parseRoster("16 Dec 2026 MED 09:00 10:00", OPTS);
   check("MED con horas: parece un vuelo, no una cita médica", r.events.length === 0 && r.unparsed.length === 1 && /parece un vuelo/.test(r.unparsed[0].reason), JSON.stringify(r.unparsed.map((u) => u.reason)));
 }
-check("La tabla tiene 111 códigos (MED fuera, SL y SDO dentro)", Object.keys(EVENT_CODES).length === 111, `códigos=${Object.keys(EVENT_CODES).length}`);
+check("La tabla tiene 117 códigos (MED fuera, SL y SDO dentro)", Object.keys(EVENT_CODES).length === 117, `códigos=${Object.keys(EVENT_CODES).length}`);
 
 // --- 10. Report time / E-Gate closes ---
 {
@@ -161,7 +161,7 @@ check("La tabla tiene 111 códigos (MED fuera, SL y SDO dentro)", Object.keys(EV
   check("Diciembre: 15, 20 y 24 dic sin evento", !r.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
   const ics = generateICS(r.events);
   check("ICS generado: CRLF, máx. 75 octetos por línea, 24 eventos", ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics) && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
-  check("ICS generado: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
+  check("ICS generado: PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//"));
 }
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 12 PASAN" : `\n${failures} PRUEBAS DEL CICLO 12 FALLAN`);

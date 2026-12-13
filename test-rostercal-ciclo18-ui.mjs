@@ -13,7 +13,7 @@
 //     evento terminaba 2 h 10 min tarde).
 //  5) Pegar dos horas peladas tras el vuelo ("06:45 13:20") perdía el
 //     report en silencio (el evento empezaba en la salida).
-//  6) Versión v3.26 en pie, caché del service worker, PRODID del .ics,
+//  6) Versión v3.45 en pie, caché del service worker, PRODID del .ics,
 //     archivos del service worker y manifest.
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -120,10 +120,11 @@ await paste("13-Dec-26 EK185 DXB 08:15 BCN 12:50 06:45 13:20");
 check("Pegar dos horas peladas: el inicio es el report (02:45 UTC)", rows()[0].children[3].innerHTML.includes("02:45"), rows()[0].children[3].innerHTML);
 check("Pegar dos horas peladas: el fin es el fin de servicio (12:20 UTC)", rows()[0].children[4].innerHTML.includes("12:20"), rows()[0].children[4].innerHTML);
 
-// 5) Pegar un "+1" contradictorio: el vuelo se descarta con aviso, no se inventa.
+// 5) Pegar un "+1" contradictorio: se importa ignorando el marcador
+// (ciclo 46: como el "(+1)", que ya se ignoraba).
 await paste("13-Dec-26 EK185 DXB 08:15 BCN 12:50 +1");
-check("Pegar \"+1\" contradictorio: 0 de 0 eventos incluidos", byId["summary"].innerHTML.includes("0 de 0 eventos incluidos"), byId["summary"].innerHTML);
-check("Pegar \"+1\" contradictorio: aviso de 1 tramo sin interpretar", byId["summary"].innerHTML.includes("1 tramo(s) sin interpretar"), byId["summary"].innerHTML);
+check("Pegar \"+1\" contradictorio: 1 de 1 eventos incluidos", byId["summary"].innerHTML.includes("1 de 1 eventos incluidos"), byId["summary"].innerHTML);
+check("Pegar \"+1\" contradictorio: sin tramos sin interpretar", !byId["summary"].innerHTML.includes("tramo(s) sin interpretar"), byId["summary"].innerHTML);
 
 // 6) La pista de index.html menciona los formatos nuevos.
 const html = readFileSync(`${DIR}/index.html`, "utf8");
@@ -133,17 +134,17 @@ check("index.html: la pista sigue mencionando 13/12", html.includes("13/12"));
 check("index.html: la pista sigue mencionando el sufijo de zona pegado (08:15 GMT+4)", html.includes("08:15 GMT+4"));
 check("index.html: la pista dice que los cancelados no se importan", html.includes("cancelados no se importan"));
 
-// 7) La interfaz v3.26: versión y archivos sin URLs externas
+// 7) La interfaz v3.45: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.26", html.includes("RosterCal v3.26"));
-check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
+check("index.html pie v3.45", html.includes("RosterCal v3.45"));
+check("sw.js versión de caché v3.45", sw.includes("rostercal-v3.45"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
+check("ICS de ejemplo: PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 8) Todos los archivos que cachea el service worker existen.

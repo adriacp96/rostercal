@@ -122,11 +122,12 @@ check("guarda: \"Dep\" con hora tras el origen es el report", r.events.length ==
 r = parseRoster("13-Dec-26 SBY 08:00-16:00", O);
 check("SBY con horas tras la fecha", r.events.length === 1 && r.events[0].kind === "standby" && iso(r.events[0].startUtc) === "2026-12-13T04:00:00.000Z" && iso(r.events[0].endUtc) === "2026-12-13T12:00:00.000Z", `ev=${r.events.length}`);
 
-// 8) Limitaciones documentadas (no regresiones): la ruta DESPUÉS de
-// las etiquetas Departure/Arrival no se resuelve, y la vuelta sin su
-// propia fecha cae en el día de la ida (la fecha no se inventa).
+// 8) Limitaciones documentadas (no regresiones): la vuelta sin su
+// propia fecha cae en el día de la ida (la fecha no se inventa). La
+// ruta DESPUÉS de las etiquetas Departure/Arrival ya se resuelve
+// (ciclo 44: la ventana de la forma par mira hacia adelante).
 r = parseRoster("Flight EK185\nDeparture: 13 Dec 2026, 08:15\nArrival: 13 Dec 2026, 12:50\nDXB-BCN", O);
-check("limitación documentada: ruta tras las etiquetas no se resuelve", r.events.length === 0 && r.unparsed.length === 1, `ev=${r.events.length} unp=${r.unparsed.length}`);
+check("ruta tras las etiquetas ya se resuelve (ciclo 44)", r.events.length === 1 && flights(r).length === 1 && iso(flights(r)[0].startUtc) === "2026-12-13T04:15:00.000Z" && iso(flights(r)[0].endUtc) === "2026-12-13T11:50:00.000Z" && r.unparsed.length === 0, `ev=${r.events.length} unp=${r.unparsed.length}`);
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50\nEK186 BCN 15:30 DXB 01:00", O);
 check("limitación documentada: vuelta sin fecha cae en el día de la ida", r.events.length === 3 && flights(r).length === 2 && iso(flights(r)[1].depUTC) === "2026-12-13T14:30:00.000Z", `ev=${r.events.length}`);
 
@@ -140,7 +141,7 @@ check("EK186 evento report→fin servicio", flights(r).find((f) => f.flightNum =
 check("diciembre 2026: 4 sin interpretar", r.unparsed.length === 4, `unp=${r.unparsed.length}`);
 check("diciembre 2026: 15, 20 y 24 sin evento", !r.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
 const ics = generateICS(r.events);
-check(".ics con PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//Emirates Crew Schedule//EN"), ics.split("\r\n")[0]);
+check(".ics con PRODID v3.45", ics.includes("PRODID:-//RosterCal v3.45//Emirates Crew Schedule//EN"), ics.split("\r\n")[0]);
 
 console.log(failures === 0 ? "CICLO 27 (PARSER): TODAS LAS COMPROBACIONES PASAN" : `CICLO 27 (PARSER): ${failures} FALLOS`);
 process.exit(failures === 0 ? 0 : 1);

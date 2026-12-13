@@ -176,7 +176,7 @@ check("Vuelo sin fecha: 'no dates', sin evento inventado", r.events.length === 0
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50\nLayover 25h05", O);
 check("Layover 25h05 solo: no crea un evento de layover por sí sola", r.events.length === 1 && flights(r).length === 1);
 
-// 8) Regresión diciembre 2026 + .ics v3.26.
+// 8) Regresión diciembre 2026 + .ics v3.45.
 {
   const roster = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rr = parseRoster(roster);
@@ -187,10 +187,10 @@ check("Layover 25h05 solo: no crea un evento de layover por sí sola", r.events.
   check("Diciembre 2026: EK215 04:45Z->22:14Z", byF.EK215 && iso(byF.EK215.depUTC) === "2026-11-30T04:45:00.000Z");
   check("Diciembre 2026: 15, 20 y 24 dic sin evento", !rr.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
   const ics = generateICS(rr.events);
-  check("ICS v3.26: 24 eventos, CRLF, PRODID v3.26", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.26//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
-  check("ICS v3.26: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.45: 24 eventos, CRLF, PRODID v3.45", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.45//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics), `VEVENT=${(ics.match(/BEGIN:VEVENT/g) || []).length}`);
+  check("ICS v3.45: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.26 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.26//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.45 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.45//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS PASAN" : `\n${failures} PRUEBAS FALLAN`);
