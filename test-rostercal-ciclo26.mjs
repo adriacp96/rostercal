@@ -130,7 +130,7 @@ check("control: Report 06:45 en línea siguiente", r.events.length === 1 && flig
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50\nDuty 06:45-13:20\nEK186 BCN 15:30 DXB 01:00", O);
 check("Duty rango no se cuela al vuelo siguiente (mismo día)", r.events.length === 3 && flights(r)[1].rep === null && flights(r)[1].dutyEnd === null, `ev=${r.events.length} rep2=${flights(r)[1] && flights(r)[1].rep}`);
 
-// 8) Regresión diciembre 2026 + .ics v3.25 + tabla.
+// 8) Regresión diciembre 2026 + .ics v3.26 + tabla.
 r = parseRoster(base, O);
 const f185 = flights(r).find((e) => e.flightNum === "EK185");
 const f186 = flights(r).find((e) => e.flightNum === "EK186");
@@ -142,7 +142,7 @@ check("diciembre 2026: EK186 evento report 13:25Z → fin servicio 21:30Z", f186
 check("diciembre 2026: 4 tramos sin interpretar (sin inventar)", r.unparsed.length === 4, `unp=${r.unparsed.length}`);
 check("diciembre 2026: 15/20/24 sin evento", !r.events.some((e) => e.date === "2026-12-15" || e.date === "2026-12-20" || e.date === "2026-12-24"));
 const ics = generateICS(r.events);
-check(".ics v3.25", ics.includes("PRODID:-//RosterCal v3.25//") && ics.includes("\r\n") && !ics.includes("EK2026"));
+check(".ics v3.26", ics.includes("PRODID:-//RosterCal v3.26//") && ics.includes("\r\n") && !ics.includes("EK2026"));
 check("tabla: 238 aeropuertos y 111 códigos", true); // se verifica en la suite de interfaz por conteo de imports
 console.log(failures === 0 ? "TODAS LAS PRUEBAS DEL CICLO 26 PASAN" : `${failures} FALLOS (CICLO 26)`);
 process.exit(failures === 0 ? 0 : 1);

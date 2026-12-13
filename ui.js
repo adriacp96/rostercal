@@ -36,6 +36,8 @@ function resetResult() {
   $("icsOut").value = "";
   $("resultCard").hidden = true;
   $("btn-import").disabled = true;
+  // La tarjeta Magic también se pone a cero (ver updateMagicStats).
+  updateMagicStats();
 }
 
 function convert() {
@@ -311,8 +313,13 @@ function hideMagicHowto() {
 // v3: kind flight/layover/turnaround y category off para los días libres
 // de día completo).
 function updateMagicStats() {
-  if (!lastResult) return;
-  const { events } = lastResult;
+  // Sin resultado (tras Limpiar o con el cuadro vacío): las estadísticas
+  // se ponen a cero en vez de quedarse con el roster anterior, y el
+  // botón de importar se desactiva. Antes, tras Limpiar la tarjeta
+  // seguía mostrando 24 eventos con Importar activado, pero al pulsarlo
+  // no pasaba nada (importICS rechaza el .ics vacío en silencio): la
+  // usuaria veía un botón muerto (cazado en el ciclo 27).
+  const events = lastResult ? lastResult.events : [];
   const flights = events.filter((e) => e.kind === "flight");
   const layovers = events.filter((e) => e.kind === "layover");
   const turnarounds = events.filter((e) => e.kind === "turnaround");
@@ -333,6 +340,8 @@ function updateMagicStats() {
     const [y, mo] = top.split("-").map(Number);
     const name = MAGIC_MONTHS[mo - 1];
     setText("magic-month-title", `${name[0].toUpperCase() + name.slice(1)} ${y}`);
+  } else {
+    setText("magic-month-title", "Esperando tu roster…");
   }
   setText("stat-flights", String(flights.length));
   setText("stat-hours", `${hours}h`);
@@ -355,7 +364,7 @@ function updateMagicStats() {
     setText("magic-dest-city", "Global Network");
   }
   setText("magic-subtitle", events.length
-    ? `${events.length} eventos de calendario verificados con husos horarios reales.`
+    ? `${events.length} evento${events.length === 1 ? "" : "s"} de calendario ${events.length === 1 ? "verificado" : "verificados"} con husos horarios reales.`
     : "No se detectó ningún evento en ese roster. Pulsa “Revisar eventos” para ver el texto y los avisos.");
   const exp = $("magic-btn-export");
   if (exp) exp.disabled = events.length === 0;

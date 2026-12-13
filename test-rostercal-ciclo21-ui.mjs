@@ -12,7 +12,7 @@
 //  6) Pegar "13-Dec-26 EK797 DXB 09:00 DKR 15:30" no encontraba Dakar.
 //  7) Pegar "14-Dec-26 SL21" ahora importa un standby de día completo:
 //     NO, sigue sin interpretarse (pines de los ciclos 9 y 14).
-//  8) Versión v3.25 en pie, caché del service worker, PRODID del .ics,
+//  8) Versión v3.26 en pie, caché del service worker, PRODID del .ics,
 //     archivos del service worker y manifest.
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -148,17 +148,17 @@ check("index.html: la pista sigue mencionando \"STD 08:15\"", html.includes("STD
 check("index.html: la pista sigue mencionando \"Check-in closes\"", html.includes("Check-in closes"));
 check("index.html: la pista sigue mencionando \"EK185/186\"", html.includes("EK185/186"));
 
-// 10) La interfaz v3.25: versión y archivos sin URLs externas
+// 10) La interfaz v3.26: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.25", html.includes("RosterCal v3.25"));
-check("sw.js versión de caché v3.25", sw.includes("rostercal-v3.25"));
+check("index.html pie v3.26", html.includes("RosterCal v3.26"));
+check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.25", ics.includes("PRODID:-//RosterCal v3.25//"));
+check("ICS de ejemplo: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 11) Todos los archivos que cachea el service worker existen.

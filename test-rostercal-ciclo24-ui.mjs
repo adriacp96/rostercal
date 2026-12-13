@@ -193,14 +193,14 @@ await sleep(30);
 check("Export Magic: se comparte 1 archivo", ctx.shareCalls.length === 1, `share=${ctx.shareCalls.length}`);
 check("Export Magic: nombre Emirates-Roster-2026-12.ics", ctx.shareCalls[0]?.files?.[0]?.name === "Emirates-Roster-2026-12.ics", ctx.shareCalls[0]?.files?.[0]?.name);
 
-// 8) La interfaz v3.25: versión, vista Magic en el HTML y sin URLs externas.
+// 8) La interfaz v3.26: versión, vista Magic en el HTML y sin URLs externas.
 const html = readFileSync(`${DIR}/index.html`, "utf8");
-check("index.html pie v3.25", html.includes("RosterCal v3.25"));
+check("index.html pie v3.26", html.includes("RosterCal v3.26"));
 check("index.html tiene #magic-mode-view con sus estadísticas", html.includes('id="magic-mode-view"') && html.includes('id="stat-flights"') && html.includes('id="magic-month-title"') && html.includes('id="magic-btn-export"') && html.includes('id="magic-btn-review"') && html.includes('id="btn-back-magic"'));
 check("index.html menciona el marcador Magic de rostercal.click", html.includes("rostercal.click") && html.includes("Magic Roster"));
 check("index.html tiene #standard-ui-view", html.includes('id="standard-ui-view"'));
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("sw.js versión de caché v3.25", sw.includes("rostercal-v3.25"));
+check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
 const uiSrc = readFileSync(`${DIR}/ui.js`, "utf8");
 check("ui.js sin URLs externas ni supabase", !uiSrc.includes("supabase") && !/https?:\/\//.test(uiSrc));
 check("ui.js: protocolo Magic presente", uiSrc.includes("ROSTERCAL_BOOTED") && uiSrc.includes("ROSTER_DATA") && uiSrc.includes("ROSTERCAL_MAGIC_READY") && uiSrc.includes("ROSTERCAL_CLOSE") && uiSrc.includes('get("magic")'));

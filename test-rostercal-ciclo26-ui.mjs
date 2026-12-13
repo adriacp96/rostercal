@@ -143,7 +143,7 @@ check("Revisar: generar con 1 vuelo deja 1 fila", ctxC.tbody.children.length ===
 ctxC.byId["btn-back-magic"].dispatch("click");
 check("Revisar: al volver, stat vuelos 1 (no 6 obsoleto)", ctxC.byId["stat-flights"].textContent === "1", ctxC.byId["stat-flights"].textContent);
 check("Revisar: al volver, stat eventos 1", ctxC.byId["stat-events"].textContent === "1", ctxC.byId["stat-events"].textContent);
-check("Revisar: al volver, subtítulo con 1 evento", ctxC.byId["magic-subtitle"].textContent === "1 eventos de calendario verificados con husos horarios reales.", ctxC.byId["magic-subtitle"].textContent);
+check("Revisar: al volver, subtítulo con 1 evento", ctxC.byId["magic-subtitle"].textContent === "1 evento de calendario verificado con husos horarios reales.", ctxC.byId["magic-subtitle"].textContent);
 check("Revisar: al volver, export sigue activado", ctxC.byId["magic-btn-export"].disabled === false);
 
 // ============ FASE D: toast por encima de la tarjeta Magic ============
@@ -153,13 +153,13 @@ const magicZ = Number(css.match(/#magic-mode-view\s*\{[^}]*z-index:\s*(\d+)/s)?.
 check("Toast: z-index 200", toastZ === 200, `z=${toastZ}`);
 check("Toast: por encima de la vista Magic (100)", Number.isFinite(toastZ) && Number.isFinite(magicZ) && toastZ > magicZ, `toast=${toastZ} magic=${magicZ}`);
 
-// ============ FASE E: versión v3.25, 238 aeropuertos, sin fugas ============
+// ============ FASE E: versión v3.26, 238 aeropuertos, sin fugas ============
 const html = readFileSync(`${DIR}/index.html`, "utf8");
-check("HTML: pie v3.25", html.includes("RosterCal v3.25"));
+check("HTML: pie v3.26", html.includes("RosterCal v3.26"));
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("sw.js: caché rostercal-v3.25", sw.includes("rostercal-v3.25"));
+check("sw.js: caché rostercal-v3.26", sw.includes("rostercal-v3.26"));
 const icsFile = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo en disco: PRODID v3.25 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.25//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+check("ICS de ejemplo en disco: PRODID v3.26 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.26//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 const airportsSrc = readFileSync(`${DIR}/airports.js`, "utf8");
 check("airports.js: OPO presente", airportsSrc.includes("OPO: { city: \"Oporto\", iana: \"Europe/Lisbon\" }"));
 for (const f of ["app.js", "ui.js", "airports.js", "event_codes.js", "index.html", "styles.css", "sw.js", "bookmarklet.js", "manifest.json"]) {

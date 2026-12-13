@@ -116,7 +116,7 @@ const dec = parseRoster(readFileSync("/home/hatch/workspace/rostercal-mejorado/t
 check("H1 Diciembre: EK185 sigue 02:45Z→12:20Z", iso(flights(dec)["EK185"]?.startUtc) === "2026-12-13T02:45:00.000Z" && iso(flights(dec)["EK185"]?.endUtc) === "2026-12-13T12:20:00.000Z", `${iso(flights(dec)["EK185"]?.startUtc)}→${iso(flights(dec)["EK185"]?.endUtc)}`);
 check("H2 Diciembre: 24 eventos en el .ics", (generateICS(dec.events).match(/BEGIN:VEVENT/g) || []).length === 24);
 const ics = generateICS(dec.events);
-check("H3 .ics v3.25: PRODID v3.25", ics.includes("PRODID:-//RosterCal v3.25//"));
+check("H3 .ics v3.26: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
 check("H3 .ics: CRLF, máx. 75 octetos por línea", ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics) && Math.max(...ics.split("\r\n").map((l) => new TextEncoder().encode(l).length)) <= 75);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 7 PASAN" : `\n${failures} PRUEBAS DEL CICLO 7 FALLAN`);

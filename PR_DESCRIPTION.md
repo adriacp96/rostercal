@@ -1,4 +1,4 @@
-# RosterCal v3.25: reescritura privada, segura y probada
+# RosterCal v3.26: reescritura privada, segura y probada
 
 > ⚠️ **Cambio que rompe la compatibilidad en privacidad (a propósito):** se elimina Supabase y el panel de admin. Quien dependiera de ese panel dejará de recibir datos — que es justo lo que se quiere, porque ese panel exponía los rosters de todas las usuarias.
 
@@ -8,7 +8,16 @@
 - **`dashboard.html` mostraba los rosters de todas las personas que usaban la app** (búsqueda por Staff No., por mes, borrado masivo “Reset All”).
 - **La contraseña del “Admin Portal” estaba escrita en el propio `index.html`**, visible para cualquiera que abriera el código fuente.
 
-**La v3.25 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+**La v3.26 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+
+## Novedades de la v3.26 (ciclo 27)
+
+- **Las horas con `local` ya se leen:** `"13-Dec-26 EK185 DXB 08:15 local BCN 12:50 local"` perdía el vuelo entero. Ahora se quita el `local` (también `(local)`, `local time` y `LOCAL`) cuando va tras una hora; `"08:15 locality"` no se toca y la cabecera `"All times are in local"` tampoco.
+- **La frase from/to con las dos horas peladas ya se lee:** `"Flight EK185 from DXB to BCN 13-Dec-26 08:15 12:50"` (fecha numérica, ISO o con mes en letras; fecha antes o después de las horas, con `on` opcional; también sin `from`) perdía el vuelo. Y la fecha al final de la línea de departs/arrives (`"DXB to BCN, EK185, departs 08:15, arrives 12:50, 13-Dec-26"`) salía "No se encontró ninguna fecha": la forma pareada borraba la fecha de llegada cuando era la única del vuelo; ahora solo la borra si está en otra línea que la salida. El par pareado de dos líneas sigue sin crear día fantasma.
+- **La fecha numérica con ruta con guion ya se lee bien:** `"13/12/26 08:15 EK185 DXB-BCN 12:50"` (igual con `13-12-26` y `2026-12-13`) se leía al revés, la 12:50 como salida. Y si solo trae una hora (`"13-Dec-26 EK185 DXB-BCN 12:50"`), el aviso ya no afirma que falta la llegada: dice "solo trae una hora (12:50 BCN)" — en el EK185 real esa 12:50 ES la llegada. El vuelo no se importa sin las dos horas.
+- **`"Dep 08:15"` delante del número ya se lee:** `"Dep 08:15. EK185 DXB BCN 12:50 13-Dec-26"` perdía el vuelo entero. Con punto o sin él, y con `Departure`. Si tras el origen viene otra hora, la de `Dep` es el report, no la salida.
+- **La vista Magic ya no se queda con el roster anterior tras Limpiar:** la tarjeta seguía mostrando 24 eventos con Importar activado, pero al pulsarlo no pasaba nada — un botón muerto. Ahora tras Limpiar (o convertir con el cuadro vacío) las estadísticas vuelven a 0, el título a "Esperando tu roster…", el destino a INTL/Global Network y el botón de importar se desactiva. Y el subtítulo pluraliza bien ("1 evento de calendario verificado", antes "1 eventos…").
+- **Pruebas:** 2273 comprobaciones en 52 suites, 0 fallos (77 nuevas en este ciclo: 41 del parser + 36 de la interfaz).
 
 ## Novedades de la v3.25 (ciclo 26)
 
