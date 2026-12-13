@@ -111,15 +111,15 @@ check("index.html: la pista menciona la fecha al final", html.includes("185 DXB 
 
 // 6) La interfaz v3.10: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.26", html.includes("RosterCal v3.26"));
-check("sw.js versión de caché v3.26", sw.includes("rostercal-v3.26"));
+check("index.html pie v3.27", html.includes("RosterCal v3.27"));
+check("sw.js versión de caché v3.27", sw.includes("rostercal-v3.27"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
+check("ICS de ejemplo: PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 7) Todos los archivos que cachea el service worker existen.

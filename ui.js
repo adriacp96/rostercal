@@ -245,7 +245,7 @@ function downloadICS() {
   showToast("Archivo descargado. Ábrelo en Archivos → Añadir todo.", "ok");
 }
 
-const BOOKMARKLET = "javascript:(async function(){try{await navigator.clipboard.writeText(document.body.innerText);alert('Roster copiado. Abre RosterCal y pulsa Pegar roster y generar.');}catch(e){alert('No se pudo copiar: selecciona el texto a mano.');}})();";
+const BOOKMARKLET = "javascript:(async function(){try{await navigator.clipboard.writeText(document.body.innerText);alert('Roster copiado. Abre RosterCal y pégalo en la tarjeta, en «¿No llegó el roster? Pégalo a mano».');}catch(e){alert('No se pudo copiar: selecciona el texto a mano.');}})();";
 
 async function copyBookmarklet() {
   try {
@@ -525,6 +525,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     handleMagicData(t);
+    const inputEl = $("magic-manual-input");
+    if (inputEl) inputEl.value = "";
     const box = $("magic-manual-box");
     if (box) box.hidden = true;
   });

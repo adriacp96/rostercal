@@ -61,13 +61,13 @@ check("Doble pegado: 4 sin interpretar", r.unparsed.length === 4, JSON.stringify
 r = parseRoster("My Roster\n01-Dec-26 to 31-Dec-26\n13-Dec-26 06:45 185 DXB 08:15 BCN 12:50", O);
 check("Rango de fechas: 1 vuelo, sin día 31 fantasma", flights(r).length === 1 && !r.events.some((e) => e.date === "2026-12-31"), `n=${r.events.length}`);
 
-// 5) Regresión diciembre 2026 + .ics v3.26.
+// 5) Regresión diciembre 2026 + .ics v3.27.
 r = parseRoster(base, O);
 const ics = generateICS(r.events);
-check("ICS v3.26: 24 eventos, CRLF, PRODID v3.26", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.26//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
-check("ICS v3.26: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+check("ICS v3.27: 24 eventos, CRLF, PRODID v3.27", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.27//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
+check("ICS v3.27: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
 const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-check("ICS de ejemplo en disco: PRODID v3.26 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.26//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+check("ICS de ejemplo en disco: PRODID v3.27 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.27//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 console.log(failures === 0 ? "TODAS LAS PRUEBAS DEL CICLO 24 PASAN" : `${failures} FALLOS EN EL CICLO 24`);
 process.exit(failures === 0 ? 0 : 1);

@@ -138,7 +138,7 @@ for (const [code, expectedArr] of NEW_AIRPORTS) {
 }
 check("27 aeropuertos nuevos en la tabla", NEW_AIRPORTS.every(([c]) => AIRPORTS[c]), `n=${NEW_AIRPORTS.filter(([c]) => AIRPORTS[c]).length}`);
 
-// 8) Diciembre 2026 sigue intacto y el .ics es v3.26
+// 8) Diciembre 2026 sigue intacto y el .ics es v3.27
 {
   const text = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rr = parseRoster(text, O);
@@ -146,7 +146,7 @@ check("27 aeropuertos nuevos en la tabla", NEW_AIRPORTS.every(([c]) => AIRPORTS[
   // están en el archivo de prueba y nunca se inventan.
   check("Dic 2026: 24 eventos, 4 sin interpretar (llegadas no inventadas)", rr.events.length === 24 && rr.unparsed.length === 4, `events=${rr.events.length} unparsed=${rr.unparsed.length}`);
   const ics = generateICS(rr.events);
-  check("ICS generado: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
+  check("ICS generado: PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//"));
   const ek185 = rr.events.find((e) => e.kind === "flight" && e.summary.includes("EK185"));
   // Empieza en el report 06:45 (02:45Z), no en la salida, y termina en
   // el fin de servicio 13:20 BCN (12:20Z), no en la llegada: el archivo

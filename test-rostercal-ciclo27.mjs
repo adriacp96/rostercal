@@ -140,7 +140,7 @@ check("EK186 evento report→fin servicio", flights(r).find((f) => f.flightNum =
 check("diciembre 2026: 4 sin interpretar", r.unparsed.length === 4, `unp=${r.unparsed.length}`);
 check("diciembre 2026: 15, 20 y 24 sin evento", !r.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
 const ics = generateICS(r.events);
-check(".ics con PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//Emirates Crew Schedule//EN"), ics.split("\r\n")[0]);
+check(".ics con PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//Emirates Crew Schedule//EN"), ics.split("\r\n")[0]);
 
 console.log(failures === 0 ? "CICLO 27 (PARSER): TODAS LAS COMPROBACIONES PASAN" : `CICLO 27 (PARSER): ${failures} FALLOS`);
 process.exit(failures === 0 ? 0 : 1);

@@ -230,7 +230,7 @@ check("HTML: plan B manual dentro de la tarjeta", html.includes('id="magic-btn-m
 check("HTML: subtítulo inicial Esperando tu roster", html.includes("Esperando tu roster"));
 check("HTML: sin la vista Magic vieja ni #magic-status", !html.includes('id="magic-view"') && !html.includes('id="magic-status"'));
 check("HTML: guard anti-flash incondicional (siempre Magic)", html.includes("is-magic-mode") && html.includes("magic-transparent"));
-check("HTML: pie v3.26", html.includes("RosterCal v3.26"));
+check("HTML: pie v3.27", html.includes("RosterCal v3.27"));
 const css = readFileSync(`${DIR}/styles.css`, "utf8");
 check("CSS: sheet de cristal + instrumento + bento", css.includes(".magic-sheet") && css.includes(".aviation-instrument") && css.includes(".magic-stats-grid") && css.includes(".magic-status-pill") && css.includes(".magic-waypoint-bar"));
 check("CSS: keyframes del instrumento (scan, estela, radar, strobe)", css.includes("@keyframes cockpitScan") && css.includes("@keyframes contrailGlide") && css.includes("@keyframes waypointRipple") && css.includes("@keyframes strobeBlink") && css.includes("@keyframes beaconPulse"));

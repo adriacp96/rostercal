@@ -728,6 +728,14 @@ function normalizeLabelledFlights(clean) {
     for (const t of s.toUpperCase().split(/[^A-Z]+/).filter(Boolean)) if (AIRPORTS[t]) return t;
     return null;
   };
+  // Todos los códigos IATA tras una etiqueta, en orden (para la
+  // llegada, ver abajo: el primero no siempre es el destino).
+  const findCodesIn = (s) => {
+    const pm = s.match(/\(([A-Z]{3})\)/);
+    const paren = pm && AIRPORTS[pm[1]] ? pm[1] : null;
+    const tokens = s.toUpperCase().split(/[^A-Z]+/).filter(Boolean).filter((t) => AIRPORTS[t]);
+    return { paren, tokens };
+  };
   const normNum = (raw) => String(+raw.replace(/[A-Z]$/, "")) + (/[A-Z]$/.test(raw) ? raw.slice(-1) : "");
   // Extrae fecha/hora/código de una línea etiquetada (Departure/Arrival).
   const labelled = (ln, labelRe) => {
@@ -743,8 +751,9 @@ function normalizeLabelledFlights(clean) {
     // El código puede venir de la ruta ("DXB-BCN" en la línea de arriba,
     // página Trip): si falta aquí, se resuelve después (ciclo 12).
     const code = findCodeIn(after);
+    const codes = findCodesIn(after);
     const dates = findDateMarkers(ln);
-    return { time, code, labelEnd, dateEnd: dates.length ? dates[0].end : null };
+    return { time, code, codes, labelEnd, dateEnd: dates.length ? dates[0].end : null };
   };
   // Quita el nombre de la ciudad que va delante del código entre
   // paréntesis ("Dubai (DXB)" -> "(DXB)"): si no, la ciudad se marcaba
@@ -794,6 +803,17 @@ function normalizeLabelledFlights(clean) {
         arrCode = arrCode || routeM[2];
       }
     }
+    // La llegada es el PRIMER aeropuerto tras la etiqueta que NO es el
+    // origen: en "Arr 12:50 EK185 DXB BCN" el primer token tras "Arr"
+    // es DXB (el origen, que viene tras el número) y el destino es
+    // BCN. Con el primer token, el vuelo salía DXB→DXB con la llegada
+    // en hora de Dubái (cazado en el ciclo 28). El paréntesis manda si
+    // existe ("Arrival 12:50 (BCN)"); si no hay otro token, se queda
+    // el primero (la vuelta a DXB, destino = origen).
+    if (arr.codes && !arr.codes.paren && depCode) {
+      const other = arr.codes.tokens.find((c) => c !== depCode);
+      if (other) arrCode = other;
+    }
     if (!depCode || !arrCode) continue;
     const num = normNum(ekMatches[ekMatches.length - 1][1]);
     const synth = `EK${num} ${depCode} ${dep.time.raw} ${arrCode} ${arr.time.raw}`;
@@ -806,7 +826,7 @@ function normalizeLabelledFlights(clean) {
     // traía código; si vino de la ruta, no hay ciudad que quitar).
     const depCity = dep.code ? stripCity(dep.line, dep.code) : null;
     if (depCity) edits.push({ start: dep.lineStart + depCity.index, end: dep.lineStart + depCity.index + depCity.drop, text: "" });
-    const arrCity = arr.code ? stripCity(arr.line, arr.code) : null;
+    const arrCity = arrCode ? stripCity(arr.line, arrCode) : null;
     if (arrCity) edits.push({ start: arr.lineStart + arrCity.index, end: arr.lineStart + arrCity.index + arrCity.drop, text: "" });
     // Quitar la fecha de la línea de llegada si la salida ya trae fecha:
     // si no, la llegada crearía un día fantasma al día siguiente (un día
@@ -960,6 +980,62 @@ function splitDayBlocks(text, opts = {}) {
     return { mo: MONTHS[hm[1].toUpperCase().slice(0, 3)], year: +hm[2] };
   })();
   const effOpts = headerMonth ? { ...opts, defaultYear: headerMonth.year, defaultMonth: headerMonth.mo } : opts;
+  // Código ANTES del rango ("LV 06-Dec-26 – 11-Dec-26", "XX 06-11 Dec
+  // 26", "SBY 06-Dec-26 to 11-Dec-26 08:00-16:00"): las expansiones de
+  // abajo solo buscan el código en la COLA del rango; con el código
+  // delante, los dos marcadores se quitaban como encabezado del mes y
+  // el texto entero se rechazaba como "sin fechas" (cazado en el ciclo
+  // 28: 6 días de vacaciones perdidos). Se mueve el código a la cola
+  // del rango, con el separador normalizado a " - ", que es lo que
+  // esperan rangeRe2/rangeSharedRe. Solo si el código es conocido
+  // (codeMetaFor) y va al principio de la línea: "Trip 6185..." o
+  // "EK185 13-14 Dec" no son códigos y no se tocan. El rango
+  // mes-primero ("December 6 - 11, 2026") tampoco lo entendía ningún
+  // regex: se pasa primero a día-primero ("06-Dec-2026 - 11-Dec-2026"),
+  // con el año del final y el cruce de año ("December 28 - January 3,
+  // 2027" resta un año al inicio), y solo para rangos de duty (código
+  // delante o detrás): una cabecera de viaje mes-primero ("Dec 13 -
+  // 14, 2026 EK185...") NO se reescribe, porque al convertirla el
+  // rango pasaría por el filtro de encabezado y el vuelo perdería su
+  // fecha.
+  const MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthFirstToDayFirst = (m1, d1, m2, d2, y) => {
+    const mo1 = MONTHS[m1.toUpperCase().slice(0, 3)];
+    const mo2 = m2 ? MONTHS[m2.toUpperCase().slice(0, 3)] : mo1;
+    if (mo1 === undefined || mo2 === undefined) return null;
+    let y2 = +y;
+    if (y2 < 100) y2 += 2000;
+    const y1 = (m2 && mo2 < mo1) ? y2 - 1 : y2;
+    return `${d1}-${MONTH_ABBR[mo1]}-${y1} - ${d2}-${MONTH_ABBR[mo2]}-${y2}`;
+  };
+  const MONTH_FIRST_RANGE = `(?:${MONTH_NAME_RE})\\s+(\\d{1,2})\\s*(?:-\\s*|\\s+to\\s+)(?:(${MONTH_NAME_RE})\\s+)?(\\d{1,2})\\s*,?\\s*(\\d{4}|\\d{2})(?![\\d:])`;
+  clean = clean.replace(new RegExp(`(^|\\n)\\s*([A-Za-z]{2,10}\\d{0,2})\\s+${MONTH_FIRST_RANGE}`, "gi"), (m, bol, code, d1, m2, d2, y) => {
+    const c = code.toUpperCase();
+    if (!codeMetaFor(c)) return m;
+    const m1 = m.match(new RegExp(`(${MONTH_NAME_RE})`, "i"))[1];
+    const conv = monthFirstToDayFirst(m1, d1, m2, d2, y);
+    if (!conv) return m;
+    return `${bol}${conv} ${c}`;
+  });
+  clean = clean.replace(new RegExp(`${MONTH_FIRST_RANGE}(?:\\s*,)?\\s+([A-Za-z]{2,10}\\d{0,2})\\b`, "gi"), (m, d1, m2, d2, y, code) => {
+    const c = code.toUpperCase();
+    if (!codeMetaFor(c)) return m;
+    const m1 = m.match(new RegExp(`(${MONTH_NAME_RE})`, "i"))[1];
+    const conv = monthFirstToDayFirst(m1, d1, m2, d2, y);
+    if (!conv) return m;
+    return `${conv} ${c}`;
+  });
+  const DATE_DMY = `(?:\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{4}|\\d{2})?)`;
+  clean = clean.replace(new RegExp(`(^|\\n)\\s*([A-Za-z]{2,10}\\d{0,2})\\s+(${DATE_DMY})\\s*(?:-\\s*|\\s+to\\s+)(${DATE_DMY})`, "gi"), (m, bol, code, d1, d2) => {
+    const c = code.toUpperCase();
+    if (!codeMetaFor(c)) return m;
+    return `${bol}${d1} - ${d2} ${c}`;
+  });
+  clean = clean.replace(new RegExp(`(^|\\n)\\s*([A-Za-z]{2,10}\\d{0,2})\\s+(\\d{1,2})\\s*-\\s*(\\d{1,2})\\s+(${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\s+de\\s+)?(?:(\\d{2}|\\d{4})(?![\\d:]))?`, "gi"), (m, bol, code, d1, d2, mo, y) => {
+    const c = code.toUpperCase();
+    if (!codeMetaFor(c)) return m;
+    return `${bol}${d1}-${d2} ${mo}${y ? ` ${y}` : ""} ${c}`;
+  });
   let markers = findDateMarkers(clean);
   // Rangos con código ("06-Dec-26 to 11-Dec-26 LV", "28-Dec-26 to
   // 03-Jan-27 SBY 08:00-16:00"): se expanden a un bloque por día, con
@@ -989,7 +1065,7 @@ function splitDayBlocks(text, opts = {}) {
     // de PDF ya se normalizó a "-" en la limpieza). Sin el guion, solo
     // el último día del rango se importaba y los demás se perdían en
     // silencio (cazado en el ciclo 10).
-    const rangeRe2 = new RegExp(`(\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{2}|\\d{4})?)(?:\\s+to\\s+|\\s+-\\s+)(\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{2}|\\d{4})?)([^\\n]{0,80})`, "gi");
+    const rangeRe2 = new RegExp(`(\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{4}|\\d{2})?)(?:\\s+to\\s+|\\s+-\\s+)(\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{4}|\\d{2})?)([^\\n]{0,80})`, "gi");
     let rm2;
     const toRemove = [];
     while ((rm2 = rangeRe2.exec(clean)) !== null) {
@@ -1098,7 +1174,7 @@ function splitDayBlocks(text, opts = {}) {
   // aunque el resto del mes no estuviera pegado (cazado en el ciclo 4:
   // el encabezado creaba el 01 y el 31 dic falsos; con guion, igual,
   // ciclo 10).
-  const rangeRe = new RegExp(`(?:\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{2}|\\d{4})?)(?:\\s+to\\s+|\\s+-\\s+)(?:\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{2}|\\d{4})?)`, "gi");
+  const rangeRe = new RegExp(`(?:\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{4}|\\d{2})?)(?:\\s+to\\s+|\\s+-\\s+)(?:\\d{1,2}(?:[ \\-\\/]\\s*|\\.\\s*)?(?:${MONTH_NAME_RE})(?:[ \\-\\/]\\s*|\\.\\s*)?(?:\\d{4}|\\d{2})?)`, "gi");
   let rm;
   while ((rm = rangeRe.exec(clean)) !== null) {
     const s = rm.index, e = rm.index + rm[0].length;
@@ -2384,7 +2460,7 @@ export function generateICS(events) {
   const stamp = fmtUTC(new Date());
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0",
-    "PRODID:-//RosterCal v3.26//Emirates Crew Schedule//EN",
+    "PRODID:-//RosterCal v3.27//Emirates Crew Schedule//EN",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${CALENDAR_NAME}`,
     "X-WR-TIMEZONE:Asia/Dubai",

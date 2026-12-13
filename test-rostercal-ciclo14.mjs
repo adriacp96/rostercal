@@ -115,11 +115,11 @@ check("Ciudades con nombre: avisa, no importa", flights(r).length === 0 && r.unp
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50 (B77W)", O);
 check("Avión al final (B77W): llega 11:50Z", flights(r).length === 1 && flights(r)[0].endUtc.toISOString() === "2026-12-13T11:50:00.000Z", flights(r)[0]?.endUtc?.toISOString());
 
-// 6) Diciembre 2026 sigue intacto + .ics v3.26
+// 6) Diciembre 2026 sigue intacto + .ics v3.27
 r = parseRoster(readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8"), { defaultYear: 2026, defaultMonth: 11 });
 check("Diciembre 2026: 24 eventos", r.events.length === 24, `got ${r.events.length}`);
 const ics = generateICS(r.events);
-check("ICS generado: PRODID v3.26", ics.includes("PRODID:-//RosterCal v3.26//"));
+check("ICS generado: PRODID v3.27", ics.includes("PRODID:-//RosterCal v3.27//"));
 check("ICS generado: CRLF, máx. 75 octetos por línea", ics.endsWith("\r\n") && Math.max(...ics.split("\r\n").map((l) => new TextEncoder().encode(l).length)) <= 75);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 14 PASAN" : `\n${failures} PRUEBAS DEL CICLO 14 FALLAN`);

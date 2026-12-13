@@ -1,4 +1,4 @@
-# RosterCal v3.26: reescritura privada, segura y probada
+# RosterCal v3.27: reescritura privada, segura y probada
 
 > ⚠️ **Cambio que rompe la compatibilidad en privacidad (a propósito):** se elimina Supabase y el panel de admin. Quien dependiera de ese panel dejará de recibir datos — que es justo lo que se quiere, porque ese panel exponía los rosters de todas las usuarias.
 
@@ -8,7 +8,17 @@
 - **`dashboard.html` mostraba los rosters de todas las personas que usaban la app** (búsqueda por Staff No., por mes, borrado masivo “Reset All”).
 - **La contraseña del “Admin Portal” estaba escrita en el propio `index.html`**, visible para cualquiera que abriera el código fuente.
 
-**La v3.26 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+**La v3.27 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+
+## Novedades de la v3.27 (ciclo 28)
+
+- **El código antes del rango ya se lee:** `"LV 06-Dec-26 – 11-Dec-26"` (y `XX`, `TOIL`, `SBY` con horas, `lv` en minúsculas, con `to`, sin espacios, el mes entero, cruzando el año, `LV 28-02 Jan 27`) se perdía entero: 0 eventos, "No se encontró ninguna fecha". El código solo se buscaba en la cola del rango; delante, los marcadores se quitaban como si fueran el encabezado del mes. Ahora el código se mueve a la cola del rango (validado contra la tabla: `LV`, `XX`, `SBY`, `AJA1`, `TOIL` sí; `EK185`, `6185`, `TRIP` no). `AJA1` en rango sigue sin inventar horas (2 días sin interpretar).
+- **El rango mes-primero ya se lee:** `"December 6 - 11, 2026 LV"` y `"LV December 6 - 11, 2026"` solo importaban el último día (o nada, con el código delante). El rango se pasa a día-primero antes de expandir, solo para rangos de duty con código; un rango pelado sin código sigue sin crear días, y una cabecera de viaje mes-primero (`"Dec 13 - 14, 2026 EK185 DXB-BCN 08:15-12:50"`) no se toca.
+- **El año de 4 cifras ya no parte el rango:** `"6-Dec-2026 - 11-Dec-2026 LV"` daba 1 evento (el 11). Los regex de rangos usaban `\d{2}|\d{4}` y el año se partía en "20" + "26", así que el día final caía en 2020 y el rango no se expandía — el mismo desliz que el ciclo 20 ya había cazado en otro regex. Ahora el año va como `\d{4}|\d{2}` en los regex de rangos.
+- **Las etiquetas Dep/Arr delante del número ya se leen bien:** `"Dep 08:15 Arr 12:50 EK185 DXB BCN 13-Dec-26"` (también con fecha primero, ruta con guion, palabras completas, con report, en dos líneas) salía como un vuelo falso **DXB→DXB** con la llegada en hora de Dubái: el primer aeropuerto tras "Arr" es el origen, no el destino. Ahora la llegada es el primer aeropuerto tras la etiqueta que no es el origen (el paréntesis sigue mandando si existe), y la vuelta a DXB (`BCN→DXB`) también sale bien.
+- **El marcador "Roster → Calendario" ya no manda a un botón que no existe:** decía "Abre RosterCal y pulsa Pegar roster y generar", pero esa pantalla ya no es la cara de la app. Ahora dice "Abre RosterCal y pégalo en la tarjeta, en «¿No llegó el roster? Pégalo a mano»" (en `ui.js` y en `bookmarklet.js`, mismo código). El flujo de 1 toque sigue siendo el marcador Magic de rostercal.click; este es el plan B.
+- **El cuadro de pegado manual de Magic ya se limpia tras generar:** quedaba el texto viejo en el cuadro y se podía volver a importar el mismo roster por despiste. Ahora se vacía y se cierra al generar.
+- **Pruebas:** 2351 comprobaciones en 54 suites, 0 fallos (78 nuevas en este ciclo: 52 del parser + 26 de la interfaz).
 
 ## Novedades de la v3.26 (ciclo 27)
 
@@ -243,22 +253,22 @@
 - Standby `0600-1800` sin dos puntos, códigos desconocidos marcados como no interpretados (nunca como libres), 24 aeropuertos nuevos (KTM, NAP, AYT…; 173 en total).
 - El marcador espera de verdad a que el portapapeles termine; con el cuadro vacío ya no queda un .ics viejo listo para importar.
 
-## Pruebas: 2196 comprobaciones, 0 fallos
+## Pruebas: 2351 comprobaciones, 0 fallos
 
 ```bash
 node test-rostercal.mjs       # diciembre 2026: vuelos, husos, cruce de año (40)
 node test-rostercal-edge.mjs  # horario de verano, standby, NPA, tabs, duplicados (17)
 node test-rostercal-ciclo2.mjs  # tabs, LLV, vueltas sin llegada, sw.js (32)
-node test-rostercal-ciclo3.mjs  # año/vuelo, turnaround, fin de servicio, códigos nuevos (46)
-node test-rostercal-ciclo4.mjs  # fechas nuevas, vuelo fantasma, ruta con guion, aeropuertos nuevos (58)
-node test-rostercal-ciclo4-ui.mjs  # interfaz con DOM simulado: casillas, copiar .ics, vacío (22)
+node test-rostercal-ciclo3.mjs  # año que se comía el vuelo, turnaround, fin de servicio, códigos nuevos (46)
+node test-rostercal-ciclo4.mjs  # fechas con puntos/mes primero, vuelo fantasma, ruta con guion, aeropuertos nuevos (58)
+node test-rostercal-ciclo4-ui.mjs  # interfaz: casillas incluir/excluir, copiar .ics, cuadro vacío (22)
 node test-rostercal-ciclo5.mjs  # report detrás del vuelo, meses en español, EK0185, 14 aeropuertos (37)
 node test-rostercal-ciclo5-ui.mjs  # interfaz: Limpiar descarta el .ics, versión v3.4 (30)
 node test-rostercal-ciclo6.mjs  # fin de servicio con hora extra, Sept, report 3h30m, escala 5 días, mes por defecto, 4 aeropuertos (25)
 node test-rostercal-ciclo6-ui.mjs  # interfaz: resumen con standby, avisos visibles, mes por defecto, versión v3.5 (35)
 node test-rostercal-ciclo7.mjs  # avión en la línea del vuelo, CSV/pipes, RDO/GDO, TRG/CRM/DH, report detrás, ventana de códigos (37)
-node test-rostercal-ciclo7-ui.mjs  # interfaz: Seleccionar todos / Ninguno, versión v3.6 (34)
-node test-rostercal-ciclo8.mjs  # horas sin dos puntos, escala en una línea, duración+destino+fin de servicio (30)
+node test-rostercal-ciclo7-ui.mjs  # interfaz: Seleccionar todos / Ninguno, versión v3.7 (34)
+node test-rostercal-ciclo8.mjs  # report/fin de servicio/eGate sin dos puntos, escala en una línea, duración+destino+fin de servicio (30)
 node test-rostercal-ciclo8-ui.mjs  # interfaz: cancelar Compartir no descarga, versión v3.7 (28)
 node test-rostercal-ciclo9.mjs  # guiones largos de PDF, ruta con guion/flecha, avión entre paréntesis, A350-1000, fechas sin separadores, standby partido, códigos desconocidos, fechas imposibles, rangos con código (34)
 node test-rostercal-ciclo9-ui.mjs  # interfaz: pegar con guiones largos, rango LV, fecha imposible, archivos del service worker, IDs, manifest, versión v3.11 (31)
@@ -280,22 +290,27 @@ node test-rostercal-ciclo17.mjs  # sufijos de zona pegados (GMT+4, 08:15Z, LT), 
 node test-rostercal-ciclo17-ui.mjs  # interfaz: pegar GMT+4/08:15Z/LT, bus/hotel, duración + fin + bus, eGate antes y detrás, SDO, cancelado (regresión), pista de formatos, versión v3.16 (43)
 node test-rostercal-ciclo18.mjs  # fechas con coma (13 Dec, 2026) e ISO con puntos (2026.12.13), report de la segunda fila del mismo día, Time Away/Block Hours/Duration/Bus/Hotel/Pickup/Transfer/Shuttle/Accommodation que no son report ni fin de servicio, check-in como report, dos horas peladas tras el vuelo (report + fin), diciembre 2026, .ics v3.17 (67)
 node test-rostercal-ciclo18-ui.mjs  # interfaz: pegar 13 Dec, 2026 / 2026.12.13, dos filas mismo día, Time Away/Bus/hotel largo/Check-in, dos horas peladas, +1 contradictorio, pista de formatos, versión v3.17 (46)
-node test-rostercal-ciclo19.mjs  # fecha 2026-Dec-13, Departs at / Arrives at, "to BCN", horas antes que aeropuertos, ISO con T y hora, controles de seguridad, RST/LOA/GND sin interpretar, diciembre 2026, .ics v3.19 (72)
-node test-rostercal-ciclo19-ui.mjs  # interfaz: pegar 2026-Dec-13 / Departs at / to BCN / horas antes / ISO con T, control sin guion, diciembre 2026, pista de formatos, versión v3.19 (45)
-node test-rostercal-ciclo20.mjs  # STD/STA/ETD/ETA, "Check-in closes"/"Boarding" no son report, Reserve, ida y vuelta en una línea (EK185/186), número al final, "operated by", fecha con mes + hora, rangos 13-14 Dec y encabezado 01-31 Dec, decisiones (ruta por ciudad no se inventa), diciembre 2026, .ics v3.19 (60)
-node test-rostercal-ciclo20-ui.mjs  # interfaz: pegar STD/STA / Check-in closes / Reserve / EK185/186 / número al final / 13-14 Dec LV / 01-31 Dec 2026, diciembre 2026, pista de formatos, versión v3.19 (48)
-node test-rostercal-ciclo21.mjs  # rango de horas primero, weekday + día pelado, día pelado al inicio de línea, cabecera de mes, SBY/Reserve sin horas (y SL21/AJA1 sin interpretar), STD+ETD duplicados, 5 aeropuertos nuevos (DKR, RAK, ULH, MBA, OKA), diciembre 2026, .ics v3.20 (48)
-node test-rostercal-ciclo21-ui.mjs  # interfaz: pegar rango primero / Sat 13 XX / Sat 13 EK185 / December 2026 + filas / SBY / Reserve / STD+ETD / ETD 08:45 / EK797 a DKR / SL21 (0 eventos), diciembre 2026, pista de formatos, versión v3.20 (59)
-node test-rostercal-ciclo22.mjs  # DUTY con/sin horas, rango DUTY, guarda "Duty End", falso positivo DUB por la tilde de "Dubái", FIH/NBJ, controles PEN/BJL y +1/+2, diciembre 2026, .ics v3.21 (35)
-node test-rostercal-ciclo22-ui.mjs  # interfaz: pegar DUTY / DUTY solo / cabecera + XX / Dubái-Barcelona (sin DUB) / FIH / NBJ, diciembre 2026, pista de formatos, versión v3.21 (46)
+node test-rostercal-ciclo19.mjs  # fecha 2026-Dec-13, Departs at / Arrives at, "to BCN", horas antes que aeropuertos, ISO con T y hora, controles de seguridad, RST/LOA/GND sin interpretar, diciembre 2026, .ics v3.19
+node test-rostercal-ciclo19-ui.mjs  # interfaz: pegar 2026-Dec-13 / Departs at / to BCN / horas antes / ISO con T, control sin guion, diciembre 2026, pista de formatos, versión v3.19
+node test-rostercal-ciclo20.mjs  # STD/STA/ETD/ETA, "Check-in closes"/"Boarding" no son report, Reserve, ida y vuelta en una línea (EK185/186), número al final, "operated by", fecha con mes + hora, rangos 13-14 Dec y encabezado 01-31 Dec, decisiones (ruta por ciudad no se inventa), diciembre 2026, .ics v3.19
+node test-rostercal-ciclo20-ui.mjs  # interfaz: pegar STD/STA / Check-in closes / Reserve / EK185/186 / número al final / 13-14 Dec LV / 01-31 Dec 2026, diciembre 2026, pista de formatos, versión v3.19
+node test-rostercal-ciclo21.mjs  # rango de horas primero, weekday + día pelado, día pelado al inicio de línea, cabecera de mes (completa/abreviada/español, cambio de año), SBY/Reserve sin horas (y SL21/AJA1 sin interpretar), STD+ETD duplicados (iguales, ETD posterior con DELAYED, ETD anterior, ETA), 5 aeropuertos nuevos (DKR, RAK, ULH, MBA, OKA), diciembre 2026, .ics v3.22 (48)
+node test-rostercal-ciclo21-ui.mjs  # interfaz: pegar rango primero / Sat 13 XX / Sat 13 EK185 / December 2026 + filas / SBY / Reserve / STD+ETD / ETD 08:45 / EK797 a DKR / SL21 (0 eventos), diciembre 2026, pista de formatos, versión v3.27 (55)
+node test-rostercal-ciclo22.mjs  # DUTY con/sin horas, rango DUTY, guarda "Duty End", falso positivo DUB por la tilde de "Dubái", FIH/NBJ, controles PEN/BJL y +1/+2, diciembre 2026, .ics v3.22 (35)
+node test-rostercal-ciclo22-ui.mjs  # interfaz: pegar DUTY / DUTY solo / cabecera + XX / Dubái-Barcelona (sin DUB) / FIH / NBJ, diciembre 2026, pista de formatos, versión v3.22 (46)
 node test-rostercal-ciclo23.mjs  # ciudad entre paréntesis tras el código IATA, STD/DEP con fecha y ruta, RECURRENT, año que se comía como número de vuelo (EK2026), XXX como aeropuerto desconocido (no día libre), STD sola como "parece un vuelo", controles RST/GND y bare sin número, diciembre 2026, .ics v3.22 (39)
 node test-rostercal-ciclo23-ui.mjs  # interfaz: pegar DXB (Dubai) / STD con fecha / RECURRENT / EK185 antes de la fecha (.ics EK185, no EK2026) / STD sola / STD con XXX, diciembre 2026, pista de formatos, versión v3.22 (47)
-node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.25 (21)
-node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.25 (58)
-node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.25 (83)
-node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.25 (75)
-node test-rostercal-ciclo26.mjs  # rango Duty HH:MM-HH:MM, etiquetas Pick-up/Transport/Holiday Inn/ETD/ETA/STD/STA, llegada repetida como fin de servicio, Scheduled/Estimated, OPO, controles +1 y Training/SBY, diciembre 2026, .ics v3.25 (53)
-node test-rostercal-ciclo26-ui.mjs  # interfaz: ?roster= del Atajo de iOS actualiza la Magic, convertir desde Revisar eventos actualiza la Magic, toast por encima de la tarjeta, versión v3.25 (45)
+node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.27 (21)
+node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.27 (58)
+node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.27 (83)
+node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.27 (75)
+node test-rostercal-ciclo26.mjs  # rango Duty HH:MM-HH:MM, etiquetas Pick-up/Transport/Holiday Inn/ETD/ETA/STD/STA, llegada repetida como fin de servicio, Scheduled/Estimated, OPO, controles +1 y Training/SBY, diciembre 2026, .ics v3.27 (53)
+node test-rostercal-ciclo26-ui.mjs  # interfaz: ?roster= del Atajo de iOS actualiza la Magic, convertir desde Revisar eventos actualiza la Magic, toast por encima de la tarjeta, versión v3.27 (45)
+node test-rostercal-ciclo27.mjs  # "local" tras la hora, from/to con horas peladas, fecha al final con departs/arrives, fecha numérica + ruta con guion, una sola hora tras la ruta, "Dep 08:15" delante del número, SBY con horas, limitaciones documentadas, diciembre 2026, .ics v3.27 (41)
+node test-rostercal-ciclo27-ui.mjs  # interfaz: Limpiar pone la Magic a cero, convertir 1 vuelo tras limpiar, convertir vacío, segundo ROSTER_DATA, ilegible, solo XX/LV, solo inbound EK186, cancelado, ?roster=+?magic, versión v3.27 (36)
+node test-rostercal-ciclo28.mjs  # código antes del rango, año de 4 cifras en rangos, rango mes-primero, Dep/Arr delante del número, Trip multilínea, controles (cabecera de viaje, encabezado del mes, ruta tras etiquetas, vuelta sin fecha), diciembre 2026, .ics v3.27 (52)
+node test-rostercal-ciclo28-ui.mjs  # interfaz: cuadro manual se limpia tras generar, marcador con el texto nuevo, ROSTER_DATA con rango y con Dep/Arr delante, diciembre 2026, pista de formatos, versión v3.27 (26)
+# Total: 2351 comprobaciones, 0 fallos
 ```
 
 Diciembre 2026 verificado en UTC contra el roster real: EK215 04:45Z→22:14Z (llega el mismo día calendario pese a 17:29), EK216 00:03Z→16:02Z 3 dic, EK185 04:15Z→11:50Z, EK186 14:30Z→21:00Z (01:00 DXB 15 dic), EK220 01:20Z→15:10Z 28 dic, EK188 19:40Z 1 ene 2027→02:10Z 2 ene (cruce de año), AJA1 02:45Z→11:30Z. 8 días XX y 6 LV de día completo; 15, 20 y 24 dic sin evento; EK538/566/219/187 sin llegada inventada.
