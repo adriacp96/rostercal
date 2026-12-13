@@ -8,7 +8,7 @@
 //     "parece un vuelo (aeropuerto DUB...)": la tilde de "Dubái".
 //  3) Pegar "03-Feb-27 EK999 DXB 08:00 FIH 12:30" / "EK999 DXB 08:00
 //     NBJ 12:30" no encontraba Kinshasa ni Luanda (aeropuerto nuevo).
-//  4) Versión v3.22 en pie, caché del service worker, PRODID del .ics,
+//  4) Versión v3.23 en pie, caché del service worker, PRODID del .ics,
 //     archivos del service worker y manifest.
 import { readFileSync, existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -127,17 +127,17 @@ check("index.html: la pista sigue mencionando \"Sat 13 EK185\"", html.includes("
 check("index.html: la pista sigue mencionando \"Check-in closes\"", html.includes("Check-in closes"));
 check("index.html: la pista sigue mencionando \"EK185/186\"", html.includes("EK185/186"));
 
-// 8) La interfaz v3.22: versión y archivos sin URLs externas
+// 8) La interfaz v3.23: versión y archivos sin URLs externas
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.22", html.includes("RosterCal v3.22"));
-check("sw.js versión de caché v3.22", sw.includes("rostercal-v3.22"));
+check("index.html pie v3.23", html.includes("RosterCal v3.23"));
+check("sw.js versión de caché v3.23", sw.includes("rostercal-v3.23"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.22", ics.includes("PRODID:-//RosterCal v3.22//"));
+check("ICS de ejemplo: PRODID v3.23", ics.includes("PRODID:-//RosterCal v3.23//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 9) Todos los archivos que cachea el service worker existen.

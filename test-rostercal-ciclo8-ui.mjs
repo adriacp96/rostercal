@@ -108,15 +108,15 @@ check("Sin Compartir: cae a descarga (1 archivo)", downloadCalls === 1, `descarg
 // 5) La interfaz v3.7: versión y archivos sin URLs externas
 const html = readFileSync(`${DIR}/index.html`, "utf8");
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.22", html.includes("RosterCal v3.22"));
-check("sw.js versión de caché v3.22", sw.includes("rostercal-v3.22"));
+check("index.html pie v3.23", html.includes("RosterCal v3.23"));
+check("sw.js versión de caché v3.23", sw.includes("rostercal-v3.23"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.22", ics.includes("PRODID:-//RosterCal v3.22//"));
+check("ICS de ejemplo: PRODID v3.23", ics.includes("PRODID:-//RosterCal v3.23//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DE LA INTERFAZ (CICLO 8) PASAN" : `\n${failures} PRUEBAS DE LA INTERFAZ FALLAN`);

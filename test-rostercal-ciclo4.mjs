@@ -120,12 +120,12 @@ const css = readFileSync(`${DIR}/styles.css`, "utf8");
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
 check("index.html tiene columna 'Incluir' en la vista previa", html.includes('scope="col">Incluir</th>'));
 check("index.html tiene botón 'Copiar .ics'", html.includes('id="btn-copy-ics"'));
-check("index.html pie v3.22", html.includes("RosterCal v3.22"));
+check("index.html pie v3.23", html.includes("RosterCal v3.23"));
 check("ui.js regenera el .ics al marcar/desmarcar (refreshICS)", ui.includes("function refreshICS()") && ui.includes("e.enabled = cb.checked"));
 check("ui.js tiene copiar .ics al portapapeles", ui.includes("function copyICS()") && ui.includes("navigator.clipboard.writeText(lastICS)"));
 check("ui.js ya no construye las filas con innerHTML (sin inyección)", !/tr\.innerHTML/.test(ui));
 check("styles.css tiene modo claro (prefers-color-scheme: light)", css.includes("@media (prefers-color-scheme: light)") && css.includes("--bg: #eef2f8"));
-check("sw.js versión de caché v3.22", sw.includes("rostercal-v3.22"));
+check("sw.js versión de caché v3.23", sw.includes("rostercal-v3.23"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
@@ -134,7 +134,7 @@ for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "ai
 
 // --- 10) El .ics de ejemplo se regeneró con la v3.3 ---
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.22", ics.includes("PRODID:-//RosterCal v3.22//"));
+check("ICS de ejemplo: PRODID v3.23", ics.includes("PRODID:-//RosterCal v3.23//"));
 check("ICS de ejemplo: EK185 termina 12:20Z (fin de servicio)", /DTSTART:20261213T024500Z\r\nDTEND:20261213T122000Z/.test(ics));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 // Excluir un evento del .ics (lo que hacen las casillas de la interfaz).

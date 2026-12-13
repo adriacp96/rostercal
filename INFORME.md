@@ -237,7 +237,7 @@ node test-rostercal-ciclo3.mjs  # 46 PASS — año/vuelo, turnaround, fin de ser
 
 ### 11.1 Rama y PR
 - Rama: `rostercal-v3` (desde `main`).
-- PR contra `main`. Título sugerido: `RosterCal v3.22: reescritura privada, segura y probada (elimina Supabase y el panel de admin)`.
+- PR contra `main`. Título sugerido: `RosterCal v3.23: reescritura privada, segura y probada (elimina Supabase y el panel de admin)`.
 - Descripción del PR: el archivo `PR_DESCRIPTION.md` en esta misma carpeta (copia de este informe, resumida para GitHub).
 - **No hay push directo a `main`.** La usuaria ya autorizó publicar sin pedir permiso, pero el PR sigue siendo la vía: se fusiona desde GitHub cuando ella lo vea.
 
@@ -251,8 +251,8 @@ node test-rostercal-ciclo3.mjs  # 46 PASS — año/vuelo, turnaround, fin de ser
 | `INFORME.md` | Nuevo (auditoría completa) |
 | `PR_DESCRIPTION.md` | Nuevo (descripción del PR) |
 | `.gitignore` | Nuevo (excluye `test-output.ics`) |
-| `test-roster-dic2026.txt`, `test-rostercal.mjs`, `test-rostercal-edge.mjs`, `test-rostercal-ciclo2.mjs`, `test-rostercal-ciclo3.mjs`, `test-rostercal-ciclo4.mjs`, `test-rostercal-ciclo4-ui.mjs`, `test-rostercal-ciclo5.mjs`, `test-rostercal-ciclo5-ui.mjs`, `test-rostercal-ciclo6.mjs`, `test-rostercal-ciclo6-ui.mjs`, `test-rostercal-ciclo7.mjs`, `test-rostercal-ciclo7-ui.mjs`, `test-rostercal-ciclo8.mjs`, `test-rostercal-ciclo8-ui.mjs`, `test-rostercal-ciclo9.mjs`, `test-rostercal-ciclo9-ui.mjs`, `test-rostercal-ciclo10.mjs`, `test-rostercal-ciclo10-ui.mjs`, `test-rostercal-ciclo11.mjs`, `test-rostercal-ciclo11-ui.mjs`, `test-rostercal-ciclo12.mjs`, `test-rostercal-ciclo12-ui.mjs`, `test-rostercal-ciclo13.mjs`, `test-rostercal-ciclo13-ui.mjs`, `test-rostercal-ciclo14.mjs`, `test-rostercal-ciclo14-ui.mjs`, `test-rostercal-ciclo15.mjs`, `test-rostercal-ciclo15-ui.mjs`, `test-rostercal-ciclo16.mjs`, `test-rostercal-ciclo16-ui.mjs`, `test-rostercal-ciclo17.mjs`, `test-rostercal-ciclo17-ui.mjs`, `test-rostercal-ciclo18.mjs`, `test-rostercal-ciclo18-ui.mjs`, `test-rostercal-ciclo19.mjs`, `test-rostercal-ciclo19-ui.mjs`, `test-rostercal-ciclo20.mjs`, `test-rostercal-ciclo20-ui.mjs`, `test-rostercal-ciclo21.mjs`, `test-rostercal-ciclo21-ui.mjs`, `test-rostercal-ciclo22.mjs`, `test-rostercal-ciclo22-ui.mjs`, `test-rostercal-ciclo23.mjs`, `test-rostercal-ciclo23-ui.mjs` | Nuevos (pruebas: 1861 comprobaciones) |
-| `roster-ejemplo-dic2026.ics` | Nuevo (.ics de ejemplo regenerado con la v3.22) |
+| `test-roster-dic2026.txt`, `test-rostercal.mjs`, `test-rostercal-edge.mjs`, `test-rostercal-ciclo2.mjs`, `test-rostercal-ciclo3.mjs`, `test-rostercal-ciclo4.mjs`, `test-rostercal-ciclo4-ui.mjs`, `test-rostercal-ciclo5.mjs`, `test-rostercal-ciclo5-ui.mjs`, `test-rostercal-ciclo6.mjs`, `test-rostercal-ciclo6-ui.mjs`, `test-rostercal-ciclo7.mjs`, `test-rostercal-ciclo7-ui.mjs`, `test-rostercal-ciclo8.mjs`, `test-rostercal-ciclo8-ui.mjs`, `test-rostercal-ciclo9.mjs`, `test-rostercal-ciclo9-ui.mjs`, `test-rostercal-ciclo10.mjs`, `test-rostercal-ciclo10-ui.mjs`, `test-rostercal-ciclo11.mjs`, `test-rostercal-ciclo11-ui.mjs`, `test-rostercal-ciclo12.mjs`, `test-rostercal-ciclo12-ui.mjs`, `test-rostercal-ciclo13.mjs`, `test-rostercal-ciclo13-ui.mjs`, `test-rostercal-ciclo14.mjs`, `test-rostercal-ciclo14-ui.mjs`, `test-rostercal-ciclo15.mjs`, `test-rostercal-ciclo15-ui.mjs`, `test-rostercal-ciclo16.mjs`, `test-rostercal-ciclo16-ui.mjs`, `test-rostercal-ciclo17.mjs`, `test-rostercal-ciclo17-ui.mjs`, `test-rostercal-ciclo18.mjs`, `test-rostercal-ciclo18-ui.mjs`, `test-rostercal-ciclo19.mjs`, `test-rostercal-ciclo19-ui.mjs`, `test-rostercal-ciclo20.mjs`, `test-rostercal-ciclo20-ui.mjs`, `test-rostercal-ciclo21.mjs`, `test-rostercal-ciclo21-ui.mjs`, `test-rostercal-ciclo22.mjs`, `test-rostercal-ciclo22-ui.mjs`, `test-rostercal-ciclo23.mjs`, `test-rostercal-ciclo23-ui.mjs`, `test-rostercal-ciclo24.mjs`, `test-rostercal-ciclo24-ui.mjs` | Nuevos (pruebas: 1934 comprobaciones) |
+| `roster-ejemplo-dic2026.ics` | Nuevo (.ics de ejemplo regenerado con la v3.23) |
 | `test-output.ics` | **NO se publica** (lo generan las pruebas; está en `.gitignore`) |
 
 ### 11.3 Archivos que hay que BORRAR del repo (la parte crítica de privacidad)
@@ -265,7 +265,7 @@ node test-rostercal-ciclo3.mjs  # 46 PASS — año/vuelo, turnaround, fin de ser
 **OJO al publicar:** un push por snapshot NO admite borrados. Hay que borrar `dashboard.html` y las imágenes con las herramientas de escritura de GitHub (o desde la web), no solo subir los archivos nuevos. Si solo se suben los nuevos, el panel antiguo seguiría publicado en GitHub Pages.
 
 ### 11.4 Después de fusionar
-1. GitHub Pages (https://adriacp96.github.io/rostercal/) servirá la v3.22 automáticamente.
+1. GitHub Pages (https://adriacp96.github.io/rostercal/) servirá la v3.23 automáticamente.
 2. La usuaria **debe revocar la clave de Supabase** del proyecto antiguo: la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
 3. Probar en iPhone real: botón "Probar con diciembre 2026" → "Importar al calendario" → comprobar EK215 (30 nov) y EK186 (14–15 dic); después, primer pegado real de un mes completo.
 
@@ -1332,3 +1332,39 @@ La v3.21 tampoco se dio por terminada. Se probó el parser con una sonda de 28 f
 ### 31.6 Publicación — manifiesto del PR (actualizado, sigue bloqueado)
 
 - **NO reintentado en el ciclo 23** (bloqueo por permiso 403 de la app de GitHub, ver §9.4; la tarea de este ciclo lo prohíbe expresamente). El manifiesto de §11 sigue vigente con estos cambios: versión **v3.22**, pruebas **1861**, aeropuertos **237**, códigos **111**, y se añaden `test-rostercal-ciclo23.mjs` y `test-rostercal-ciclo23-ui.mjs` a los archivos del PR. La descripción del PR (`PR_DESCRIPTION.md`) está actualizada a v3.22.
+
+## 32. Ciclo 24 (misma noche) — v3.23: restaurado el modo Magic (bookmarklet de magicroster)
+
+### 32.1 El fallo: la reescritura v3 perdió el flujo de 1 toque
+
+La usuaria explicó que su webapp funciona de verdad vía **magicroster**: la landing de https://rostercal.click (repo `adriacp96/magicroster`) tiene el botón "🪄 Magic Roster", un bookmarklet que se guarda en favoritos. Estando en la vista Print/email del roster de Emirates (modal `#PrintRosterDiv-ModalBody`), se pulsa el bookmarklet: copia el texto del roster, abre un iframe a `https://adriacp96.github.io/rostercal/?magic=true` y le envía el texto con `postMessage {type:'ROSTER_DATA', text}`. Verificado en el código del bookmarklet (`/tmp/magicroster-index.html`, línea 350) y en la v2 (`/tmp/rostercal-v2-app.js`, líneas 1173-1300).
+
+La v3.22 no tenía nada de esto: grep de `magic|ROSTER_DATA|postMessage` en `app.js`, `ui.js` e `index.html` daba **0 resultados**. Con la v3.22 el bookmarklet mostraba el iframe vacío y el texto del roster se perdía: el flujo de 1 toque estaba roto. **El PR #1 ya creado en `rostercal-v3` NO debe fusionarse hasta que esto esté arreglado** (aviso de la usuaria al pedir el ciclo).
+
+### 32.2 El protocolo restaurado (exacto de la v2)
+
+- `?magic=true` en la URL activa la vista Magic: fondo transparente (el host ya trae el blur oscuro), vista compacta con estadísticas (vuelos, horas de servicio, layovers, días libres, eventos, destinos, mes).
+- Al cargar en el iframe, la app envía `ROSTERCAL_BOOTED` al padre (solo si está embebida: `window.self !== window.top`).
+- Al recibir `ROSTER_DATA`, parsea el texto con el parser v3 actual, rellena el cuadro, genera la vista previa con deselección por evento y el .ics, actualiza las estadísticas y envía `ROSTERCAL_MAGIC_READY` (una sola vez, con doble `requestAnimationFrame` como en la v2; sin rAF se avisa directamente). Un `ROSTER_DATA` repetido o vacío se ignora sin re-avisar. Aunque el parseo falle (0 eventos), se avisa igualmente: si no, el padre se queda en el cargador y la usuaria no ve ni el error.
+- Escape o clic fuera de la tarjeta envía `ROSTERCAL_CLOSE` al padre (el bookmarklet quita el overlay). El clic dentro de la tarjeta no cierra.
+- "Revisar eventos" sale a la vista estándar completa (con fondo sólido, porque si no se vería el roster de detrás) y "← Volver a Magic" vuelve a la vista compacta. "Importar al calendario" usa el mismo flujo de compartir .ics de la vista estándar.
+- Sin iframe (`?magic=true` abierto directo): no hay padre al que avisar; la vista se muestra igual y se marca lista directamente, como hacía la v2 con su fondo blur interno. Sin `?magic`, nada cambia: la vista Magic empieza oculta.
+
+### 32.3 Lo que NO se tocó (a propósito)
+
+- El bookmarklet en sí vive en el repo `magicroster`, no en este: no se duplica su código aquí. La tarjeta "Cada mes" de la app ahora apunta a rostercal.click para instalar el marcador Magic; el marcador local "Roster → Calendario" (copiar texto) se mantiene como plan B.
+- El parser no necesitó cambios: el texto que manda el bookmarklet es el mismo `test-roster-dic2026.txt` (cabecera "My Roster", rango de fechas, fila de columnas). La sonda del ciclo 24 confirmó que el cromo del modal (Print/Email/Close, "Trip No. 6185", "Trip Detail", cabecera de staff con número) se ignora en silencio y que un doble pegado no duplica eventos (24, no 48).
+
+### 32.4 Pruebas
+
+- `test-rostercal-ciclo24.mjs` (21 comprobaciones): payload exacto del bookmarklet (24 eventos, 6 vuelos completos, EK185 04:15Z→11:50Z, EK186 14:30Z→21:00Z, 4 tramos sin interpretar, 15/20/24 sin evento, layovers LAX y BCN, 3 días sin asignación), cromo del modal, cabecera de staff (el número no es un vuelo), Trip No./Trip Detail, doble pegado, rango de fechas sin día 31 fantasma, diciembre 2026 y .ics v3.23.
+- `test-rostercal-ciclo24-ui.mjs` (52 comprobaciones): handshake completo con un padre simulado — BOOTED al cargar (y solo eso), vista Magic visible y estándar oculta, ROSTER_DATA con diciembre 2026 → MAGIC_READY (una sola vez), estadísticas calculadas con parseRoster (6 vuelos, 75h de servicio, 2 layovers, 14 libres, 24 eventos, destino principal LAX / Los Ángeles, "2 destinos · LAX · BCN"), vista previa con 24 filas, .ics con EK185, export Magic activado, ROSTER_DATA repetido/vacío/otro tipo ignorados, Escape → CLOSE (otra tecla no), clic fuera → CLOSE (clic en la tarjeta no), Revisar ↔ Volver (fondo sólido en el iframe), export Magic comparte `Emirates-Roster-2026-12.ics` por Web Share; standalone sin BOOTED ni CLOSE y con la vista lista; modo normal sin rastro de Magic; versión v3.23, vista Magic en el HTML, mención a rostercal.click, ui.js sin supabase ni URLs externas.
+- Total acumulado: **1934 comprobaciones (1861 + 73), 0 fallos.** Las 46 suites en verde tras los cambios.
+- Los pines de versión de todas las suites antiguas se actualizaron de v3.22 a v3.23 (aserciones y etiquetas; los comentarios históricos de cada ciclo conservan su versión). Sintaxis de los JS verificada (`node --check`). **Ningún archivo de código contiene "supabase" ni URLs externas.**
+- El `.ics` de ejemplo se regeneró con la v3.23 (PRODID v3.23, 24 eventos, CRLF, máx. 75 octetos por línea): idéntico al anterior salvo PRODID y DTSTAMP (la hora de generación).
+
+### 32.5 Publicación — manifiesto del PR (actualizado; GitHub ya NO está bloqueado)
+
+- GitHub **ya no está bloqueado**: la app tiene escritura y la usuaria publicó hoy (rama `rostercal-v3` creada, PR #1 abierto). El arreglo de este ciclo se sube a la **misma rama `rostercal-v3`** con push-files (manifiesto en `~/workspace/rostercal-v3-paths.txt`, registro de sync en `~/workspace/rostercal-mejorado.muse-github-snapshot-sync.json`), para que el PR #1 lo incluya. **NO se fusiona el PR**: la fusión la hace la usuaria desde GitHub.
+- Manifiesto de §11 actualizado con estos cambios: versión **v3.23**, pruebas **1934**, aeropuertos **237**, códigos **111**, y se añaden `test-rostercal-ciclo24.mjs` y `test-rostercal-ciclo24-ui.mjs` a los archivos del PR. La descripción del PR (`PR_DESCRIPTION.md`) está actualizada a v3.23.
+- Pendiente de verificar en el teléfono real: el flujo Magic entero en el iPhone (bookmarklet en la vista Print → iframe → importar), que es el flujo que usa la usuaria de verdad.

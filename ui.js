@@ -242,6 +242,135 @@ async function copyBookmarklet() {
   }
 }
 
+// ---------- Modo Magic (bookmarklet de magicroster / rostercal.click) ----------
+// Protocolo exacto de la v2, que es lo que espera el bookmarklet:
+//  ?magic=true en la URL → la app avisa ROSTERCAL_BOOTED al padre,
+//  recibe {type:'ROSTER_DATA', text} con el texto del roster, lo parsea,
+//  muestra la vista compacta y avisa ROSTERCAL_MAGIC_READY. Escape o
+//  clic fuera de la tarjeta → ROSTERCAL_CLOSE al padre. La v3.22 lo
+//  perdió entero (ciclo 24: el iframe quedaba vacío y el texto se perdía).
+const MAGIC_MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+let isMagicMode = false;
+let isMagicEmbedded = false;
+let lastMagicPayload = null;
+let magicReadySignaled = false;
+
+function magicPost(msg) {
+  // Solo hay padre que avisar dentro del iframe del bookmarklet; en
+  // standalone (?magic=true abierto directo) no hay a quién avisar.
+  try { if (isMagicEmbedded && window.parent) window.parent.postMessage(msg, "*"); } catch { /* sin padre: no-op */ }
+}
+
+function signalMagicReady() {
+  if (magicReadySignaled) return;
+  magicReadySignaled = true;
+  const done = () => {
+    magicPost({ type: "ROSTERCAL_MAGIC_READY" });
+    $("magic-view")?.classList.add("magic-ready");
+  };
+  // Doble rAF como en la v2 (la tarjeta ya está pintada cuando el padre
+  // la muestra); sin rAF (tests) se avisa directamente.
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => requestAnimationFrame(done));
+  } else done();
+}
+
+// Estadísticas de la vista compacta: vuelos, horas de servicio, layovers,
+// días libres, eventos y destinos (mismo contenido que la v2, adaptado a
+// la forma de los eventos de la v3: kind flight/layover/turnaround y
+// category off para los días libres de día completo).
+function updateMagicStats() {
+  if (!lastResult) return;
+  const { events } = lastResult;
+  const flights = events.filter((e) => e.kind === "flight");
+  const layovers = events.filter((e) => e.kind === "layover" || e.kind === "turnaround");
+  const off = events.filter((e) => e.category === "off" && e.isAllDay);
+  let ms = 0;
+  for (const f of flights) if (f.startUtc && f.endUtc) ms += f.endUtc - f.startUtc;
+  const hours = Math.floor(ms / 3600000);
+  const dests = [];
+  for (const f of flights) {
+    if (f.destination && f.destination !== "DXB" && !dests.includes(f.destination)) dests.push(f.destination);
+  }
+  const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  // Mes con más eventos (el roster puede empezar el 30 del mes anterior).
+  const monthCounts = {};
+  for (const e of events) monthCounts[e.date.slice(0, 7)] = (monthCounts[e.date.slice(0, 7)] || 0) + 1;
+  const top = Object.entries(monthCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (top) {
+    const [y, mo] = top.split("-").map(Number);
+    const name = MAGIC_MONTHS[mo - 1];
+    setText("magic-month-title", `${name[0].toUpperCase() + name.slice(1)} ${y}`);
+  }
+  setText("stat-flights", String(flights.length));
+  setText("stat-hours", `${hours}h`);
+  setText("stat-layovers", String(layovers.length));
+  setText("stat-off", String(off.length));
+  setText("stat-events", String(events.length));
+  if (dests.length) {
+    // Ciudad del primer destino, sacada de la ubicación del vuelo
+    // ("Dubái (DXB) → Barcelona (BCN)"), sin exportar nada nuevo de app.js.
+    const primary = flights.find((f) => f.destination === dests[0]);
+    const loc = (primary?.location || "").split("→").pop()?.trim() || dests[0];
+    const m = loc.match(/^(.*) \(([A-Z]{3})\)$/);
+    setText("magic-dest-code", m ? m[2] : dests[0]);
+    setText("magic-dest-city", m ? m[1] : "");
+    setText("magic-route-summary", dests.length === 1 ? `1 destino · ${dests[0]}` : `${dests.length} destinos · ${dests.slice(0, 3).join(" · ")}`);
+  } else {
+    setText("magic-route-summary", events.length ? `${events.length} duties verificados` : "Sin duties detectados");
+    setText("magic-dest-code", "");
+    setText("magic-dest-city", "");
+  }
+  setText("magic-subtitle", events.length ? `${events.length} eventos de calendario verificados con husos horarios reales.` : "");
+  setText("magic-status", events.length
+    ? `${events.length} eventos listos. Pulsa “Importar al calendario” o “Revisar eventos” para verlos uno a uno.`
+    : "No se detectó ningún evento en ese roster. Pulsa “Revisar eventos” para ver el texto y los avisos.");
+  const exp = $("magic-btn-export");
+  if (exp) exp.disabled = events.length === 0;
+}
+
+function handleMagicData(text) {
+  // Vacío o repetido: se ignora sin avisar (la v2 hacía lo mismo; el
+  // bookmarklet manda el texto una vez por BOOTED y otra por onload).
+  if (!text || !String(text).trim() || text === lastMagicPayload) return;
+  lastMagicPayload = text;
+  const input = $("input");
+  if (input) input.value = text;
+  convert();
+  if (isMagicMode) {
+    updateMagicStats();
+    // Aunque el parseo falle (0 eventos), se avisa: si no, el padre se
+    // queda en el cargador y la usuaria no ve ni el error.
+    signalMagicReady();
+  }
+}
+
+// "Revisar eventos": salir de la vista compacta a la vista estándar
+// completa (con la vista previa y el .ics), sin salir del iframe.
+function enterMagicReview() {
+  document.documentElement?.classList.remove("is-magic-mode", "magic-transparent");
+  document.body?.classList.remove("magic-transparent");
+  if (isMagicEmbedded) document.body?.classList.add("magic-review-embedded");
+  const mv = $("magic-view");
+  if (mv) { mv.hidden = true; mv.classList.remove("flex"); }
+  const std = $("standard-ui-view");
+  if (std) std.hidden = false;
+  const back = $("btn-back-magic");
+  if (back) back.hidden = false;
+}
+
+function exitMagicReview() {
+  document.documentElement?.classList.add("is-magic-mode", "magic-transparent");
+  document.body?.classList.add("magic-transparent");
+  document.body?.classList.remove("magic-review-embedded");
+  const std = $("standard-ui-view");
+  if (std) std.hidden = true;
+  const mv = $("magic-view");
+  if (mv) { mv.hidden = false; mv.classList.add("flex", "magic-ready"); }
+  const back = $("btn-back-magic");
+  if (back) back.hidden = true;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   $("btn-paste").addEventListener("click", pasteAndConvert);
   $("btn-convert").addEventListener("click", convert);
@@ -272,4 +401,36 @@ document.addEventListener("DOMContentLoaded", () => {
     const q = new URLSearchParams(location.search).get("roster");
     if (q) { $("input").value = q; setTimeout(convert, 300); }
   } catch { /* ignorar */ }
+
+  // ?magic=true : vista compacta para el iframe del bookmarklet
+  // (magicroster / rostercal.click). Mismo protocolo que la v2.
+  let magicParam = false;
+  try { magicParam = new URLSearchParams(location.search).get("magic") === "true"; } catch { /* ignorar */ }
+  isMagicMode = magicParam;
+  try { isMagicEmbedded = window.self !== window.top; } catch { isMagicEmbedded = false; }
+  if (isMagicMode) {
+    document.documentElement?.classList.add("is-magic-mode", "magic-transparent");
+    document.body?.classList.add("magic-transparent");
+    const std = $("standard-ui-view");
+    if (std) std.hidden = true;
+    const mv = $("magic-view");
+    if (mv) { mv.hidden = false; mv.classList.add("flex"); }
+    // En standalone (sin iframe) no hay padre que avise: se marca lista
+    // directamente, como hacía la v2 con su fondo blur interno.
+    if (isMagicEmbedded) magicPost({ type: "ROSTERCAL_BOOTED" });
+    else signalMagicReady();
+  }
+  if (isMagicMode && isMagicEmbedded) {
+    // Clic fuera de la tarjeta o Escape: cerrar el overlay (lo quita el
+    // bookmarklet al recibir ROSTERCAL_CLOSE).
+    const mv = $("magic-view");
+    if (mv) mv.addEventListener("click", (e) => { if (e.target === mv) magicPost({ type: "ROSTERCAL_CLOSE" }); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape") magicPost({ type: "ROSTERCAL_CLOSE" }); });
+  }
+  window.addEventListener("message", (event) => {
+    if (event && event.data && event.data.type === "ROSTER_DATA") handleMagicData(event.data.text);
+  });
+  $("magic-btn-export")?.addEventListener("click", importICS);
+  $("magic-btn-review")?.addEventListener("click", enterMagicReview);
+  $("btn-back-magic")?.addEventListener("click", exitMagicReview);
 });

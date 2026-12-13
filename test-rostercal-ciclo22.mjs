@@ -98,7 +98,7 @@ check("+1 legítimo JFK: 18:00Z->08:00Z del día siguiente", flights(r).length =
 r = parseRoster("13-Dec-26 EK185 DXB 08:15 BCN 12:50 +1", O);
 check("+1 imposible BCN (32 h): se rechaza, no se inventa", flights(r).length === 0 && r.unparsed.length === 1, `n=${flights(r).length}`);
 
-// 7) Regresión diciembre 2026 + .ics v3.22 + tablas.
+// 7) Regresión diciembre 2026 + .ics v3.23 + tablas.
 {
   const txt = readFileSync("/home/hatch/workspace/rostercal-mejorado/test-roster-dic2026.txt", "utf8");
   const rDec = parseRoster(txt, O);
@@ -106,11 +106,11 @@ check("+1 imposible BCN (32 h): se rechaza, no se inventa", flights(r).length ==
   check("Diciembre 2026: 4 tramos sin interpretar", rDec.unparsed.length === 4, `n=${rDec.unparsed.length}`);
   check("Diciembre 2026: EK185 04:15Z->11:50Z", flights(rDec).find((f) => f.flightNum === "EK185")?.depUTC.toISOString() === "2026-12-13T04:15:00.000Z");
   const ics = generateICS(rDec.events);
-  check("ICS v3.22: 24 eventos, CRLF, PRODID v3.22", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.22//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
-  check("ICS v3.22: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
-  check("ICS v3.22: el duty DUTY no contamina diciembre (sin DUTY en el .ics)", !ics.includes("Duty (servicio"));
+  check("ICS v3.23: 24 eventos, CRLF, PRODID v3.23", (ics.match(/BEGIN:VEVENT/g) || []).length === 24 && ics.includes("PRODID:-//RosterCal v3.23//") && ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics));
+  check("ICS v3.23: ninguna línea pasa de 75 octetos", Math.max(...ics.split("\r\n").map((l) => Buffer.byteLength(l, "utf8"))) <= 75);
+  check("ICS v3.23: el duty DUTY no contamina diciembre (sin DUTY en el .ics)", !ics.includes("Duty (servicio"));
   const icsFile = readFileSync("/home/hatch/workspace/rostercal-mejorado/roster-ejemplo-dic2026.ics", "utf8");
-  check("ICS de ejemplo en disco: PRODID v3.22 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.22//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
+  check("ICS de ejemplo en disco: PRODID v3.23 y 24 eventos", icsFile.includes("PRODID:-//RosterCal v3.23//") && (icsFile.match(/BEGIN:VEVENT/g) || []).length === 24);
 }
 import { AIRPORTS } from "/home/hatch/workspace/rostercal-mejorado/airports.js";
 import { EVENT_CODES } from "/home/hatch/workspace/rostercal-mejorado/event_codes.js";

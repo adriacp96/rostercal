@@ -2185,7 +2185,7 @@ export function generateICS(events) {
   const stamp = fmtUTC(new Date());
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0",
-    "PRODID:-//RosterCal v3.22//Emirates Crew Schedule//EN",
+    "PRODID:-//RosterCal v3.23//Emirates Crew Schedule//EN",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${CALENDAR_NAME}`,
     "X-WR-TIMEZONE:Asia/Dubai",

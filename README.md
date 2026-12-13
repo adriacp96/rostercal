@@ -1,8 +1,12 @@
-# RosterCal v3.22 — Roster Emirates → Calendario
+# RosterCal v3.23 — Roster Emirates → Calendario
 
 Convierte tu roster de Emirates en eventos de calendario para iPhone, en 1 toque.
 
 ## En 1 toque
+
+**Con el marcador Magic (lo más rápido):** en [rostercal.click](https://rostercal.click) guarda el marcador **“🪄 Magic Roster”** una vez en favoritos. Cada mes, estando en la vista **Print/email** del roster, pulsa el marcador: el mes entra solo en la vista Magic y pulsa **“Importar al calendario”**.
+
+**A mano:**
 
 1. En el portal del roster, con tu sesión ya iniciada, pulsa **Print/email**.
 2. Copia el texto de la vista “My Roster”.
@@ -85,7 +89,9 @@ node test-rostercal-ciclo22.mjs  # DUTY con/sin horas, rango DUTY, guarda "Duty 
 node test-rostercal-ciclo22-ui.mjs  # interfaz: pegar DUTY / DUTY solo / cabecera + XX / Dubái-Barcelona (sin DUB) / FIH / NBJ, diciembre 2026, pista de formatos, versión v3.22 (46)
 node test-rostercal-ciclo23.mjs  # ciudad entre paréntesis tras el código IATA, STD/DEP con fecha y ruta, RECURRENT, año que se comía como número de vuelo (EK2026), XXX como aeropuerto desconocido (no día libre), STD sola como "parece un vuelo", controles RST/GND y bare sin número, diciembre 2026, .ics v3.22 (39)
 node test-rostercal-ciclo23-ui.mjs  # interfaz: pegar DXB (Dubai) / STD con fecha / RECURRENT / EK185 antes de la fecha (.ics EK185, no EK2026) / STD sola / STD con XXX, diciembre 2026, pista de formatos, versión v3.22 (47)
-# Total: 1861 comprobaciones, 0 fallos
+node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.23 (21)
+node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, modo normal), versión v3.23 (52)
+# Total: 1934 comprobaciones, 0 fallos
 ```
 
 En el iPhone: abre `index.html` (o la página publicada), pulsa **“Probar con diciembre 2026”** y luego **“Importar al calendario”**. Comprueba el EK215 del 30 de noviembre y el EK186 del 14–15 de diciembre.

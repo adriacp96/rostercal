@@ -21,7 +21,8 @@
   <span class="privacy-badge">🔒 100% en tu teléfono</span>
 </header>
 
-<main>
+<main id="standard-ui-view">
+  <button id="btn-back-magic" class="btn secondary" type="button" hidden>← Volver a Magic</button>
   <p class="lede">Copia tu roster desde la vista <strong>Print/email</strong> del portal, pulsa un botón y todo el mes entra en tu calendario con las horas correctas, estés en el huso horario que estés.</p>
 
   <section class="card hero" aria-label="Importar en un toque">
@@ -73,6 +74,7 @@
       <li>Revisa la vista previa — sobre todo el primer y el último vuelo — y pulsa <strong>“Importar al calendario”</strong>.</li>
       <li>Si el roster cambia (swap), repite y <strong>borra antes el calendario “Emirates Roster”</strong> del mes para no duplicar.</li>
     </ol>
+    <p class="hint">¿Quieres hacerlo en 1 toque, sin copiar ni pegar? En <strong>rostercal.click</strong> está el marcador <strong>“🪄 Magic Roster”</strong>: lo guardas una vez en favoritos y, estando en la vista Print del roster, lo pulsas y el mes entra solo en la vista Magic.</p>
     <button id="btn-bookmarklet" class="btn secondary" type="button">📋 Copiar el marcador “Roster → Calendario”</button>
     <p class="hint" id="bmStatus">Para instalarlo en Safari: crea un marcador de cualquier página → edítalo → borra su dirección → pega el código copiado → ponle el nombre “Roster → Calendario”. Después, estando en la vista Print del roster, ábrelo desde Marcadores.</p>
   </section>
@@ -97,7 +99,32 @@
   </section>
 </main>
 
-<footer><p>RosterCal v3.22 · Hecho para tripulación de Emirates · Funciona sin conexión una vez instalada</p></footer>
+<!-- Vista Magic (bookmarklet de magicroster / rostercal.click): la app se
+     abre en un iframe transparente sobre la vista Print del roster y
+     recibe el texto con postMessage. Solo se muestra con ?magic=true. -->
+<section id="magic-view" class="magic-view" hidden aria-label="Magic Roster">
+  <div class="magic-card" role="dialog" aria-label="Resumen del roster">
+    <p class="magic-eyebrow">🪄 Magic Roster</p>
+    <h2 id="magic-month-title">Roster</h2>
+    <p id="magic-subtitle" class="magic-subtitle"></p>
+    <div class="magic-stats" aria-label="Estadísticas del mes">
+      <div class="magic-stat"><span id="stat-flights" class="magic-num">0</span><span class="magic-lbl">Vuelos</span></div>
+      <div class="magic-stat"><span id="stat-hours" class="magic-num">0h</span><span class="magic-lbl">Horas de servicio</span></div>
+      <div class="magic-stat"><span id="stat-layovers" class="magic-num">0</span><span class="magic-lbl">Layovers</span></div>
+      <div class="magic-stat"><span id="stat-off" class="magic-num">0</span><span class="magic-lbl">Libres</span></div>
+      <div class="magic-stat"><span id="stat-events" class="magic-num">0</span><span class="magic-lbl">Eventos</span></div>
+    </div>
+    <p id="magic-route-summary" class="magic-route"></p>
+    <p class="magic-dest"><span id="magic-dest-code" class="magic-dest-code"></span> <span id="magic-dest-city"></span></p>
+    <div class="magic-actions">
+      <button id="magic-btn-export" class="btn primary big" type="button" disabled>📅 Importar al calendario</button>
+      <button id="magic-btn-review" class="btn secondary" type="button">Revisar eventos</button>
+    </div>
+    <p class="hint" id="magic-status" aria-live="polite">Leyendo tu roster…</p>
+  </div>
+</section>
+
+<footer><p>RosterCal v3.23 · Hecho para tripulación de Emirates · Funciona sin conexión una vez instalada</p></footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="module" src="ui.js"></script>
 </body>
