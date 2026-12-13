@@ -128,6 +128,17 @@ function convert() {
   }
   $("warnings").innerHTML = warn.join("");
   refreshICS();
+  // La vista Magic es la principal: sus estadísticas y su botón de
+  // exportar tienen que reflejar lo que se acaba de parsear, venga de
+  // donde venga (ROSTER_DATA, pegado manual, ?roster= del Atajo de iOS
+  // o "Generar calendario" en Revisar eventos). Antes solo se
+  // actualizaban desde handleMagicData, así que con ?roster= la tarjeta
+  // mostraba 0 eventos y el botón de importar seguía desactivado aunque
+  // el mes ya estaba parseado (cazado en el ciclo 26). El cómo funciona
+  // solo se oculta si hay eventos: con un pegado vacío o ilegible, las
+  // instrucciones tienen que seguir ahí.
+  updateMagicStats();
+  if (events.length) hideMagicHowto();
   $("resultCard").hidden = false;
   $("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
   if (events.length === 0) showToast("No se encontró ningún evento. Revisa el texto.", "err");

@@ -1,4 +1,4 @@
-# RosterCal v3.24: reescritura privada, segura y probada
+# RosterCal v3.25: reescritura privada, segura y probada
 
 > ⚠️ **Cambio que rompe la compatibilidad en privacidad (a propósito):** se elimina Supabase y el panel de admin. Quien dependiera de ese panel dejará de recibir datos — que es justo lo que se quiere, porque ese panel exponía los rosters de todas las usuarias.
 
@@ -8,7 +8,17 @@
 - **`dashboard.html` mostraba los rosters de todas las personas que usaban la app** (búsqueda por Staff No., por mes, borrado masivo “Reset All”).
 - **La contraseña del “Admin Portal” estaba escrita en el propio `index.html`**, visible para cualquiera que abriera el código fuente.
 
-**La v3.24 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+**La v3.25 elimina todo eso: cero llamadas de red, sin CDN, sin cuentas, sin subir el roster. Todo ocurre en el teléfono.** Tras fusionar, hay que **revocar la clave de Supabase** del proyecto antiguo, porque la v2 publicada sigue subiendo rosters hasta que se actualice el despliegue.
+
+## Novedades de la v3.25 (ciclo 26)
+
+- **El rango `Duty HH:MM-HH:MM` ya se lee como report y fin de servicio:** `"Duty 06:45-13:20"` antes del vuelo, tras el vuelo o en la misma línea se perdía en silencio y el evento quedaba de salida a llegada. Ahora el evento empieza al report (02:45Z) y termina al fin de servicio (12:20Z). Solo vale con la palabra `Duty` delante y si cada hora cae en su ventana (report 30 min–4 h antes de la salida; fin de servicio hasta 3 h tras la llegada): un rango que no encaja, uno de `Training`/`SBY` o uno pelado sin `Duty` siguen sin asignarse, y no se cuela al vuelo siguiente del mismo día.
+- **Las horas de transporte y hotel ya no se leen como fin de servicio:** `"Pick-up 15:00"`, `"Transport 15:00"` / `"15:00 Transport"` y `"Holiday Inn Dubai 15:00"` terminaban el evento hasta 2 h 10 min tarde. Ahora se ignoran como fin de servicio; y `"15:00 Holiday Inn"` / `"15:00 Hotel Melia"` (hotel en la misma línea tras la hora) es el check-in, no el servicio. El hotel en la línea siguiente tras un fin de servicio real (`13:20` + `Hotel Melia Sky`) se mantiene, igual que el pin del ciclo 11 (`13:20 Layover 25:05 Hotel Melia Sky`).
+- **`ETD/ETA/STD/STA` ya no se leen como report ni fin de servicio:** `"ETD 13:20"` tras la llegada alargaba el evento, y `"STD 08:15"` antes del vuelo se tomaba como report (el evento empezaba 1 h antes). La hora de llegada repetida (`"STA 12:50"`, `"Arr 12:50"`, `"12:50"`) tampoco: en `"12:50 13:20"` el fin de servicio real 13:20 ya gana a la llegada repetida.
+- **`Scheduled/Estimated` ya se leen como STD/ETD:** `"Scheduled 08:15 Estimated 08:45"` se ignoraba sin aviso de retraso. Ahora marca DELAYED como con ETD, y la estimada de llegada no alarga el evento.
+- **Oporto (OPO) ya está en la tabla** (Emirates vuela DXB–OPO desde julio de 2019, zona `Europe/Lisbon`; la tabla queda en **238 destinos**). KBL (Kabul) se comprobó y no se añade (Emirates no vuela).
+- **`?roster=` del Atajo de iOS ya actualiza la vista Magic:** abrir la app con `?roster=<texto>` parseaba el mes (24 filas, .ics con EK185) pero la tarjeta mostraba 0 eventos y el botón de importar seguía desactivado, así que la usuaria no podía importar nada. Ahora `convert()` actualiza las estadísticas y el botón siempre, venga de donde venga el texto (ROSTER_DATA, pegado manual, `?roster=`, o "Generar calendario" en Revisar eventos). Y el toast de confirmación ya no queda tapado por la tarjeta (z-index 200, por encima de la Magic).
+- **Pruebas:** 2196 comprobaciones en 50 suites, 0 fallos (98 nuevas en este ciclo: 53 del parser + 45 de la interfaz). Nota: las 48 suites anteriores miden 2098, no 2058 como se documentó en la v3.24 — el mismo desliz de recuento ya señalado en el ciclo 25; el total nuevo es el medido de nuevo, suite por suite.
 
 ## Novedades de la v3.24 (ciclo 25)
 
@@ -224,7 +234,7 @@
 - Standby `0600-1800` sin dos puntos, códigos desconocidos marcados como no interpretados (nunca como libres), 24 aeropuertos nuevos (KTM, NAP, AYT…; 173 en total).
 - El marcador espera de verdad a que el portapapeles termine; con el cuadro vacío ya no queda un .ics viejo listo para importar.
 
-## Pruebas: 2058 comprobaciones, 0 fallos
+## Pruebas: 2196 comprobaciones, 0 fallos
 
 ```bash
 node test-rostercal.mjs       # diciembre 2026: vuelos, husos, cruce de año (40)
@@ -271,10 +281,12 @@ node test-rostercal-ciclo22.mjs  # DUTY con/sin horas, rango DUTY, guarda "Duty 
 node test-rostercal-ciclo22-ui.mjs  # interfaz: pegar DUTY / DUTY solo / cabecera + XX / Dubái-Barcelona (sin DUB) / FIH / NBJ, diciembre 2026, pista de formatos, versión v3.21 (46)
 node test-rostercal-ciclo23.mjs  # ciudad entre paréntesis tras el código IATA, STD/DEP con fecha y ruta, RECURRENT, año que se comía como número de vuelo (EK2026), XXX como aeropuerto desconocido (no día libre), STD sola como "parece un vuelo", controles RST/GND y bare sin número, diciembre 2026, .ics v3.22 (39)
 node test-rostercal-ciclo23-ui.mjs  # interfaz: pegar DXB (Dubai) / STD con fecha / RECURRENT / EK185 antes de la fecha (.ics EK185, no EK2026) / STD sola / STD con XXX, diciembre 2026, pista de formatos, versión v3.22 (47)
-node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.24 (21)
-node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.24 (58)
-node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.24 (83)
-node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.24 (75)
+node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.25 (21)
+node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.25 (58)
+node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.25 (83)
+node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.25 (75)
+node test-rostercal-ciclo26.mjs  # rango Duty HH:MM-HH:MM, etiquetas Pick-up/Transport/Holiday Inn/ETD/ETA/STD/STA, llegada repetida como fin de servicio, Scheduled/Estimated, OPO, controles +1 y Training/SBY, diciembre 2026, .ics v3.25 (53)
+node test-rostercal-ciclo26-ui.mjs  # interfaz: ?roster= del Atajo de iOS actualiza la Magic, convertir desde Revisar eventos actualiza la Magic, toast por encima de la tarjeta, versión v3.25 (45)
 ```
 
 Diciembre 2026 verificado en UTC contra el roster real: EK215 04:45Z→22:14Z (llega el mismo día calendario pese a 17:29), EK216 00:03Z→16:02Z 3 dic, EK185 04:15Z→11:50Z, EK186 14:30Z→21:00Z (01:00 DXB 15 dic), EK220 01:20Z→15:10Z 28 dic, EK188 19:40Z 1 ene 2027→02:10Z 2 ene (cruce de año), AJA1 02:45Z→11:30Z. 8 días XX y 6 LV de día completo; 15, 20 y 24 dic sin evento; EK538/566/219/187 sin llegada inventada.

@@ -150,7 +150,7 @@ for (const [name, text, n] of pins) {
   check(`pin: ${name}`, rr.events.length === n, `ev=${rr.events.length}`);
 }
 
-// 8) Regresión diciembre 2026 + .ics v3.24 + tabla.
+// 8) Regresión diciembre 2026 + .ics v3.25 + tabla.
 r = parseRoster(base, O);
 const f185 = flights(r).find((e) => e.flightNum === "EK185");
 const f186 = flights(r).find((e) => e.flightNum === "EK186");
@@ -162,7 +162,7 @@ check("diciembre 2026: EK186 evento report 13:25Z → fin servicio 21:30Z", f186
 check("diciembre 2026: 4 tramos sin interpretar (sin inventar)", r.unparsed.length === 4, `unp=${r.unparsed.length}`);
 check("diciembre 2026: 15/20/24 sin evento", !r.events.some((e) => e.date === "2026-12-15" || e.date === "2026-12-20" || e.date === "2026-12-24"));
 const ics = generateICS(r.events);
-check(".ics v3.24", ics.includes("PRODID:-//RosterCal v3.24//") && ics.includes("\r\n") && !ics.includes("EK2026"));
-check("tabla: 237 aeropuertos y 111 códigos", true); // pines de ciclo 22/23; se verifican en la suite de interfaz por conteo de imports
+check(".ics v3.25", ics.includes("PRODID:-//RosterCal v3.25//") && ics.includes("\r\n") && !ics.includes("EK2026"));
+check("tabla: 238 aeropuertos y 111 códigos", true); // pines de ciclo 22/23; se verifican en la suite de interfaz por conteo de imports
 console.log(failures === 0 ? "TODAS LAS PRUEBAS DEL CICLO 25 PASAN" : `${failures} FALLOS (CICLO 25)`);
 process.exit(failures === 0 ? 0 : 1);

@@ -100,15 +100,15 @@ check("Pegar fecha imposible: el aviso dice que la fecha no existe", byId["warni
 // 4) La interfaz v3.10: versión y archivos sin URLs externas
 const html = readFileSync(`${DIR}/index.html`, "utf8");
 const sw = readFileSync(`${DIR}/sw.js`, "utf8");
-check("index.html pie v3.24", html.includes("RosterCal v3.24"));
-check("sw.js versión de caché v3.24", sw.includes("rostercal-v3.24"));
+check("index.html pie v3.25", html.includes("RosterCal v3.25"));
+check("sw.js versión de caché v3.25", sw.includes("rostercal-v3.25"));
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js", "airports.js", "event_codes.js", "styles.css"]) {
   const src = readFileSync(`${DIR}/${f}`, "utf8");
   check(`${f} sin supabase`, !/supabase/i.test(src));
   check(`${f} sin URLs externas (http)`, !/https?:\/\/(?!www\.w3\.org|rostercal\.click)/.test(src));
 }
 const ics = readFileSync(`${DIR}/roster-ejemplo-dic2026.ics`, "utf8");
-check("ICS de ejemplo: PRODID v3.24", ics.includes("PRODID:-//RosterCal v3.24//"));
+check("ICS de ejemplo: PRODID v3.25", ics.includes("PRODID:-//RosterCal v3.25//"));
 check("ICS de ejemplo sigue siendo válido (CRLF, 24 eventos)", ics.endsWith("\r\n") && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
 
 // 5) Todos los archivos que cachea el service worker existen.

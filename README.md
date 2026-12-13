@@ -1,4 +1,4 @@
-# RosterCal v3.24 — Roster Emirates → Calendario
+# RosterCal v3.25 — Roster Emirates → Calendario
 
 Convierte tu roster de Emirates en eventos de calendario para iPhone, en 1 toque.
 
@@ -27,13 +27,13 @@ Cada mes, igual. Si el roster cambia (swap), repite y borra antes el calendario 
 | `index.html` | La app (español, móvil primero) |
 | `ui.js` | Interfaz: pegar, vista previa, compartir/descargar .ics |
 | `app.js` | Parser del roster + generador .ics (RFC 5545) |
-| `airports.js` | 237 aeropuertos → zona horaria IANA |
+| `airports.js` | 238 aeropuertos → zona horaria IANA |
 | `event_codes.js` | 111 códigos de duty exactos (XX, LV, AJA1/2, RDO/GDO, TRG, CRM, DH, standby, NPA, ANN, ML, PL, COMP, PH, UL, CBT, ELRN, LPC, OPC, REC, RECURRENT, CHK, FAM, OBS, SDO…) + patrones para códigos nuevos |
 | `styles.css` | Estilos locales, sin CDN |
 | `manifest.json`, `sw.js`, `icon.svg`, `icon-*.png` | PWA: instalar en pantalla de inicio, offline |
 | `bookmarklet.js` | Marcador para copiar el roster desde la vista Print |
 | `test-roster-dic2026.txt` | Roster real de diciembre 2026 (formato Print) |
-| `test-rostercal.mjs`, `test-rostercal-edge.mjs`, `test-rostercal-ciclo2.mjs`, `test-rostercal-ciclo3.mjs`, `test-rostercal-ciclo4.mjs`, `test-rostercal-ciclo4-ui.mjs`, `test-rostercal-ciclo5.mjs`, `test-rostercal-ciclo5-ui.mjs`, `test-rostercal-ciclo6.mjs`, `test-rostercal-ciclo6-ui.mjs`, `test-rostercal-ciclo7.mjs`, `test-rostercal-ciclo7-ui.mjs`, `test-rostercal-ciclo8.mjs`, `test-rostercal-ciclo8-ui.mjs`, `test-rostercal-ciclo9.mjs`, `test-rostercal-ciclo9-ui.mjs`, `test-rostercal-ciclo10.mjs`, `test-rostercal-ciclo10-ui.mjs`, `test-rostercal-ciclo11.mjs`, `test-rostercal-ciclo11-ui.mjs`, `test-rostercal-ciclo12.mjs`, `test-rostercal-ciclo12-ui.mjs`, `test-rostercal-ciclo13.mjs`, `test-rostercal-ciclo13-ui.mjs`, `test-rostercal-ciclo14.mjs`, `test-rostercal-ciclo14-ui.mjs`, `test-rostercal-ciclo15.mjs`, `test-rostercal-ciclo15-ui.mjs`, `test-rostercal-ciclo16.mjs`, `test-rostercal-ciclo16-ui.mjs`, `test-rostercal-ciclo17.mjs`, `test-rostercal-ciclo17-ui.mjs`, `test-rostercal-ciclo18.mjs`, `test-rostercal-ciclo18-ui.mjs`, `test-rostercal-ciclo19.mjs`, `test-rostercal-ciclo19-ui.mjs`, `test-rostercal-ciclo20.mjs`, `test-rostercal-ciclo20-ui.mjs`, `test-rostercal-ciclo21.mjs`, `test-rostercal-ciclo21-ui.mjs`, `test-rostercal-ciclo22.mjs`, `test-rostercal-ciclo22-ui.mjs`, `test-rostercal-ciclo23.mjs`, `test-rostercal-ciclo23-ui.mjs`, `test-rostercal-ciclo24.mjs`, `test-rostercal-ciclo24-ui.mjs`, `test-rostercal-ciclo25.mjs`, `test-rostercal-ciclo25-ui.mjs` | Pruebas automáticas (Node) |
+| `test-rostercal.mjs`, `test-rostercal-edge.mjs`, `test-rostercal-ciclo2.mjs`, `test-rostercal-ciclo3.mjs`, `test-rostercal-ciclo4.mjs`, `test-rostercal-ciclo4-ui.mjs`, `test-rostercal-ciclo5.mjs`, `test-rostercal-ciclo5-ui.mjs`, `test-rostercal-ciclo6.mjs`, `test-rostercal-ciclo6-ui.mjs`, `test-rostercal-ciclo7.mjs`, `test-rostercal-ciclo7-ui.mjs`, `test-rostercal-ciclo8.mjs`, `test-rostercal-ciclo8-ui.mjs`, `test-rostercal-ciclo9.mjs`, `test-rostercal-ciclo9-ui.mjs`, `test-rostercal-ciclo10.mjs`, `test-rostercal-ciclo10-ui.mjs`, `test-rostercal-ciclo11.mjs`, `test-rostercal-ciclo11-ui.mjs`, `test-rostercal-ciclo12.mjs`, `test-rostercal-ciclo12-ui.mjs`, `test-rostercal-ciclo13.mjs`, `test-rostercal-ciclo13-ui.mjs`, `test-rostercal-ciclo14.mjs`, `test-rostercal-ciclo14-ui.mjs`, `test-rostercal-ciclo15.mjs`, `test-rostercal-ciclo15-ui.mjs`, `test-rostercal-ciclo16.mjs`, `test-rostercal-ciclo16-ui.mjs`, `test-rostercal-ciclo17.mjs`, `test-rostercal-ciclo17-ui.mjs`, `test-rostercal-ciclo18.mjs`, `test-rostercal-ciclo18-ui.mjs`, `test-rostercal-ciclo19.mjs`, `test-rostercal-ciclo19-ui.mjs`, `test-rostercal-ciclo20.mjs`, `test-rostercal-ciclo20-ui.mjs`, `test-rostercal-ciclo21.mjs`, `test-rostercal-ciclo21-ui.mjs`, `test-rostercal-ciclo22.mjs`, `test-rostercal-ciclo22-ui.mjs`, `test-rostercal-ciclo23.mjs`, `test-rostercal-ciclo23-ui.mjs`, `test-rostercal-ciclo24.mjs`, `test-rostercal-ciclo24-ui.mjs`, `test-rostercal-ciclo25.mjs`, `test-rostercal-ciclo25-ui.mjs`, `test-rostercal-ciclo26.mjs`, `test-rostercal-ciclo26-ui.mjs` | Pruebas automáticas (Node) |
 | `roster-ejemplo-dic2026.ics` | .ics generado con diciembre 2026, para probar la importación |
 | `.gitignore` | Excluye `test-output.ics` (se genera al probar) |
 
@@ -79,16 +79,18 @@ node test-rostercal-ciclo19-ui.mjs  # interfaz: pegar 2026-Dec-13 / Departs at /
 node test-rostercal-ciclo20.mjs  # STD/STA/ETD/ETA, "Check-in closes"/"Boarding" no son report, Reserve, ida y vuelta en una línea (EK185/186), número al final, "operated by", fecha con mes + hora, rangos 13-14 Dec y encabezado 01-31 Dec, decisiones (ruta por ciudad no se inventa), diciembre 2026, .ics v3.19
 node test-rostercal-ciclo20-ui.mjs  # interfaz: pegar STD/STA / Check-in closes / Reserve / EK185/186 / número al final / 13-14 Dec LV / 01-31 Dec 2026, diciembre 2026, pista de formatos, versión v3.19
 node test-rostercal-ciclo21.mjs  # rango de horas primero, weekday + día pelado, día pelado al inicio de línea, cabecera de mes (completa/abreviada/español, cambio de año), SBY/Reserve sin horas (y SL21/AJA1 sin interpretar), STD+ETD duplicados (iguales, ETD posterior con DELAYED, ETD anterior, ETA), 5 aeropuertos nuevos (DKR, RAK, ULH, MBA, OKA), diciembre 2026, .ics v3.22 (48)
-node test-rostercal-ciclo21-ui.mjs  # interfaz: pegar rango primero / Sat 13 XX / Sat 13 EK185 / December 2026 + filas / SBY / Reserve / STD+ETD / ETD 08:45 / EK797 a DKR / SL21 (0 eventos), diciembre 2026, pista de formatos, versión v3.24 (55)
+node test-rostercal-ciclo21-ui.mjs  # interfaz: pegar rango primero / Sat 13 XX / Sat 13 EK185 / December 2026 + filas / SBY / Reserve / STD+ETD / ETD 08:45 / EK797 a DKR / SL21 (0 eventos), diciembre 2026, pista de formatos, versión v3.25 (55)
 node test-rostercal-ciclo22.mjs  # DUTY con/sin horas, rango DUTY, guarda "Duty End", falso positivo DUB por la tilde de "Dubái", FIH/NBJ, controles PEN/BJL y +1/+2, diciembre 2026, .ics v3.22 (35)
 node test-rostercal-ciclo22-ui.mjs  # interfaz: pegar DUTY / DUTY solo / cabecera + XX / Dubái-Barcelona (sin DUB) / FIH / NBJ, diciembre 2026, pista de formatos, versión v3.22 (46)
 node test-rostercal-ciclo23.mjs  # ciudad entre paréntesis tras el código IATA, STD/DEP con fecha y ruta, RECURRENT, año que se comía como número de vuelo (EK2026), XXX como aeropuerto desconocido (no día libre), STD sola como "parece un vuelo", controles RST/GND y bare sin número, diciembre 2026, .ics v3.22 (39)
 node test-rostercal-ciclo23-ui.mjs  # interfaz: pegar DXB (Dubai) / STD con fecha / RECURRENT / EK185 antes de la fecha (.ics EK185, no EK2026) / STD sola / STD con XXX, diciembre 2026, pista de formatos, versión v3.22 (47)
-node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.24 (21)
-node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.24 (58)
-node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.24 (83)
-node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.24 (75)
-# Total: 2058 comprobaciones, 0 fallos
+node test-rostercal-ciclo24.mjs  # payload exacto del bookmarklet Magic (24 eventos, 6 vuelos, EK185/EK186), cromo del modal, cabecera de staff, Trip No., doble pegado, rango sin día 31 fantasma, diciembre 2026, .ics v3.25 (21)
+node test-rostercal-ciclo24-ui.mjs  # interfaz: handshake Magic con padre simulado (BOOTED → ROSTER_DATA → MAGIC_READY, estadísticas, Escape/clic fuera → CLOSE, Revisar ↔ Volver, export Magic, standalone, apertura directa sin ?magic), versión v3.25 (58)
+node test-rostercal-ciclo25.mjs  # caracteres invisibles, ruta con guion + Dep/Arr, frase from/to, destino al final, hora de autobús detrás de su etiqueta, controles +1 y EK185A, diciembre 2026, .ics v3.25 (83)
+node test-rostercal-ciclo25-ui.mjs  # interfaz: Magic como vista principal siempre, pegado manual, feedback de exportar, fallback de 2 s sin datos, revisar/volver directa, diseño v2 en HTML/CSS, versión v3.25 (75)
+node test-rostercal-ciclo26.mjs  # rango Duty HH:MM-HH:MM, etiquetas Pick-up/Transport/Holiday Inn/ETD/ETA/STD/STA, llegada repetida como fin de servicio, Scheduled/Estimated, OPO, controles +1 y Training/SBY, diciembre 2026, .ics v3.25 (53)
+node test-rostercal-ciclo26-ui.mjs  # interfaz: ?roster= del Atajo de iOS actualiza la Magic, convertir desde Revisar eventos actualiza la Magic, toast por encima de la tarjeta, versión v3.25 (45)
+# Total: 2196 comprobaciones, 0 fallos
 ```
 
 En el iPhone: abre `index.html` (o la página publicada), pulsa **“Probar con diciembre 2026”** y luego **“Importar al calendario”**. Comprueba el EK215 del 30 de noviembre y el EK186 del 14–15 de diciembre.

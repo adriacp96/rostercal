@@ -78,7 +78,7 @@ const sw = readFileSync("/home/hatch/workspace/rostercal-mejorado/sw.js", "utf8"
 check("sw.js cachea icon-180.png", sw.includes('"./icon-180.png"'));
 check("sw.js cachea icon-192.png", sw.includes('"./icon-192.png"'));
 check("sw.js cachea icon-512.png", sw.includes('"./icon-512.png"'));
-check("sw.js versión de caché actualizada a v3.24", sw.includes("rostercal-v3.24"));
+check("sw.js versión de caché actualizada a v3.25", sw.includes("rostercal-v3.25"));
 
 // --- 5) La app no contiene llamadas externas ni credenciales ---
 for (const f of ["index.html", "ui.js", "app.js", "sw.js", "bookmarklet.js"]) {

@@ -147,7 +147,7 @@ const iso = (d) => (d ? d.toISOString() : "null");
   check("Diciembre: 15, 20 y 24 dic sin evento", !r.events.some((e) => ["2026-12-15", "2026-12-20", "2026-12-24"].includes(e.date)));
   const ics = generateICS(r.events);
   check("ICS generado: CRLF, máx. 75 octetos por línea, 24 eventos", ics.endsWith("\r\n") && !/(?<!\r)\n/.test(ics) && (ics.match(/BEGIN:VEVENT/g) || []).length === 24);
-  check("ICS generado: PRODID v3.24", ics.includes("PRODID:-//RosterCal v3.24//"));
+  check("ICS generado: PRODID v3.25", ics.includes("PRODID:-//RosterCal v3.25//"));
 }
 
 console.log(failures === 0 ? "\nTODAS LAS PRUEBAS DEL CICLO 11 PASAN" : `\n${failures} PRUEBAS DEL CICLO 11 FALLAN`);
