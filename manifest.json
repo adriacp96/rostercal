@@ -1,18 +1,1 @@
-{
-  "short_name": "RosterCal",
-  "name": "RosterCal \u2014 Emirates Cabin Crew Edition",
-  "icons": [
-    {
-      "src": "rostercalapp.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "any maskable"
-    }
-  ],
-  "start_url": "./index.html",
-  "background_color": "#030712",
-  "theme_color": "#0f172a",
-  "display": "standalone",
-  "orientation": "portrait",
-  "description": "The privacy-first client-side Emirates Roster to Calendar sync engine."
-}
+{"background_color":"#070d1a","description":"Convierte tu roster de Emirates en eventos de calendario. Todo en tu teléfono, nada se sube a ningún servidor.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"any","sizes":"192x192","src":"icon-192.png","type":"image/png"},{"purpose":"any maskable","sizes":"512x512","src":"icon-512.png","type":"image/png"},{"purpose":"any","sizes":"180x180","src":"icon-180.png","type":"image/png"}],"lang":"es","name":"RosterCal — Emirates Cabin Crew Edition","orientation":"portrait","scope":"./","short_name":"RosterCal","start_url":"./index.html","theme_color":"#0b1f3a"}

@@ -1,0 +1,33 @@
+My Roster
+01-Dec-26 to 31-Dec-26
+Date Type Rep. time Departure Flight Station Time Arrival Station Time Dur. Duty End
+30-Nov-26 07:00 215 DXB 08:45 LAX 14:14 17:29 14:44
+01-Dec-26
+02-Dec-26 14:35 216 LAX 16:03 DXB 20:02 15:59 20:32
+04-Dec-26 XX Day Off 00:01-00:00
+05-Dec-26 XX Day Off 00:01-00:00
+06-Dec-26 LV Normal annual leave 00:01-00:00
+07-Dec-26 LV Normal annual leave 00:01-00:00
+08-Dec-26 LV Normal annual leave 00:01-00:00
+09-Dec-26 LV Normal annual leave 00:01-00:00
+10-Dec-26 LV Normal annual leave 00:01-00:00
+11-Dec-26 LV Normal annual leave 00:01-00:00
+12-Dec-26 XX Day Off 00:01-00:00
+13-Dec-26 06:45 185 DXB 08:15 BCN 12:50 07:35 13:20
+14-Dec-26 14:25 186 BCN 15:30 DXB 01:00 06:30 01:30
+15-Dec-26
+16-Dec-26 AJA1 ART OF SERVICE - BUSINESS CLASS DAY 1 (AM) 06:45-15:30
+17-Dec-26 AJA2 ART OF SERVICE - BUSINESS CLASS DAY 2 (AM) 07:00-15:30
+18-Dec-26 21:20 538 DXB 22:50 AMD
+19-Dec-26 XX Day Off 00:01-00:00
+20-Dec-26
+21-Dec-26 12:05 566 DXB 13:35 BLR
+22-Dec-26 XX Day Off 00:01-00:00
+23-Dec-26 XX Day Off 00:01-00:00
+24-Dec-26
+25-Dec-26 01:35 219 DXB 03:05 MCO
+27-Dec-26 EK220 MCO 20:20 DXB 19:10
+29-Dec-26 XX Day Off 00:01-00:00
+30-Dec-26 XX Day Off 00:01-00:00
+31-Dec-26 12:50 187 DXB 14:20 BCN
+01-Jan-27 188 BCN 20:40 DXB 06:10
